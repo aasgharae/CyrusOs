@@ -51,7 +51,7 @@ jobs:
         run: make validate
 
       - name: Build disk image
-        run: sudo mkosi build
+        run: sudo "$(pipx environment --value PIPX_BIN_DIR)/mkosi" build
 
       - name: Upload image and package manifest
         uses: actions/upload-artifact@v4
