@@ -10,16 +10,17 @@ Cyrus OS is an independent desktop operating system project built around the Lin
 - **Honest compatibility:** Windows applications will use the Wine ecosystem. Applications requiring unsupported kernel drivers, anti-cheat, DRM or proprietary services may not work.
 - **Incremental delivery:** validate x86-64 first; bring up ARM64 as a separately tested target.
 
-## Initial platform direction
+## Initial platform
 
-- Linux LTS kernel
-- UEFI boot on supported x86-64 hardware
-- Wayland-based desktop
-- Wine, with DXVK / VKD3D-Proton where appropriate
+- Fedora Linux 45 minimal package base
+- Linux kernel from Fedora packages (no custom kernel patches yet)
+- UEFI / systemd-boot boot path, assembled by systemd mkosi
+- Wayland desktop planned; compositor not selected yet
+- Wine, with DXVK / VKD3D-Proton where appropriate, planned
 - PipeWire audio and NetworkManager networking
-- QEMU/KVM virtual-machine testing where available
+- QEMU virtual-machine testing
 
-These are architectural directions, not a claim that the system is already bootable or integrated.
+The current image definition is a package-based mkosi disk image, not a bootc / OSTree system. See [Base System v1.0](docs/architecture/base-system-v1.md).
 
 ## Desktop Stack v1.0
 
@@ -31,11 +32,24 @@ The first desktop decisions are recorded in [the Desktop Stack ADR](docs/archite
 | Taskbar / shell | [Noctalia](https://github.com/noctalia-dev/noctalia) | Panel, taskbar-related functionality, widgets and shell services |
 | Start menu / launcher | [Noctalia Launcher](https://github.com/noctalia-dev/noctalia) | Start-style application entry point |
 
-Selections are integration decisions, not validated binaries. Exact revisions, licenses, build requirements and architecture support must be verified before packaging.
+These components are selected but are not yet integrated into the image. Exact revisions, licenses, build requirements and architecture support must be verified before packaging.
 
-## Planned repository areas
+## Build the developer image
+
+On a supported Linux host with mkosi, QEMU and OVMF installed:
+
+```bash
+make validate
+make build
+make run
+```
+
+See [the build guide](docs/development/building.md) for host requirements and WSL2 notes. The output is written to `mkosi.output/`.
+
+## Repository map
 
 - `boot/` — boot configuration and assets
+- `kernel/` — kernel policy and future patches
 - `system/` — base OS configuration and services
 - `desktop/` — compositor integration and desktop components
 - `runtime/` — Wine and compatibility runtime
@@ -44,10 +58,8 @@ Selections are integration decisions, not validated binaries. Exact revisions, l
 - `tests/` — integration and compatibility tests
 - `docs/` — architecture and development documentation
 
-Directories will be added when they contain real project files; this outline does not imply implementation.
-
 ## Development status
 
-**Early architecture and repository bootstrap.** No bootable image, installer, desktop session or Windows compatibility guarantee is available yet.
+**Bootstrap implementation.** The repository now contains an initial Fedora 45 x86-64 mkosi disk-image definition, build helpers and structural CI. The image has not yet been built and boot-tested in QEMU; no installer, graphical desktop session or Windows compatibility guarantee is available yet.
 
-See [docs/architecture](docs/architecture/) for current decisions and integration contracts.
+See [the architecture decisions](docs/architecture/) for current decisions and integration contracts.
