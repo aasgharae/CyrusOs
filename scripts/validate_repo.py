@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Fast, dependency-free structural checks for the Cyrus OS repository."""
+
+from configparser import ConfigParser
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+errors: list[str] = []
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        errors.append(message)
+
+config = ConfigParser(interpolation=None, strict=True)
+try:
+    loaded = config.read(ROOT / "mkosi.conf", encoding="utf-8")
+    require(bool(loaded), "mkosi.conf is missing or unreadable")
+except Exception as exc:  # report parser errors as validation failures
+    errors.append(f"mkosi.conf could not be parsed: {exc}")
+else:
+    require(config.get("Distribution", "Distribution", fallback="") == "fedora",
+            "Base distribution must remain Fedora")
+    require(config.get("Distribution", "Release", fallback="") == "45",
+            "Fedora release must be explicitly pinned to 45")
+    require(config.get("Distribution", "Architecture", fallback="") == "x86-64",
+            "Initial build architecture must be x86-64")
+    require(config.get("Output", "Format", fallback="") == "disk",
+            "mkosi output must be a bootable disk image")
+    require(config.get("Output", "ImageId", fallback="") == "cyrus-os",
+            "ImageId must be cyrus-os")
+    packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
+    for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot", "dracut"):
+        require(package in packages, f"Required boot package missing: {package}")
+
+required_paths = (
+    "README.md",
+    "docs/architecture/desktop-stack-v1.md",
+    "docs/architecture/wayland-compositor-contract.md",
+    "docs/architecture/base-system-v1.md",
+    "docs/development/building.md",
+    "mkosi.conf",
+    "Makefile",
+    "scripts/build-image.sh",
+    "scripts/run-vm.sh",
+    "mkosi.extra/etc/systemd/system-preset/90-cyrus.preset",
+)
+for relative in required_paths:
+    require((ROOT / relative).is_file(), f"Required file missing: {relative}")
+
+for relative in ("boot", "kernel", "system", "desktop", "runtime", "installer", "packages", "tests"):
+    require((ROOT / relative / "README.md").is_file(), f"Subsystem boundary missing: {relative}/README.md")
+
+if errors:
+    print("Cyrus OS validation failed:")
+    for error in errors:
+        print(f" - {error}")
+    sys.exit(1)
+
+print("Cyrus OS repository structure: OK")
+print("mkosi configuration syntax and required boot package declarations: OK")
