@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 command -v docker >/dev/null || {
-  echo "Docker is required to build Umbriel in the matching Fedora 45 environment." >&2
+  echo "Docker is required to build the pinned desktop components in Fedora 45." >&2
   exit 2
 }
 
@@ -14,7 +14,7 @@ docker run --rm \
   fedora:45 \
   bash -euo pipefail -c '
     dnf install --setopt=install_weak_deps=False --assumeyes \
-      git gcc-c++ meson ninja-build pkgconf-pkg-config \
+      git gcc gcc-c++ meson ninja-build pkgconf-pkg-config \
       wayland-devel wayland-protocols-devel wlroots-devel \
       libxkbcommon-devel libinput-devel libei-devel systemd-devel \
       pixman-devel libdrm-devel libdisplay-info-devel \
@@ -22,6 +22,9 @@ docker run --rm \
       nlohmann-json-devel libxcb-devel xcb-util-wm-devel \
       xcb-util-renderutil-devel xcb-util-errors-devel \
       mesa-libEGL-devel mesa-libGLES-devel mesa-libgbm-devel \
-      lcms2-devel
+      lcms2-devel freetype-devel fontconfig-devel librsvg2-devel \
+      libxml2-devel glib2-devel libwebp-devel libjxl-devel \
+      stb_image_resize2-devel
     bash scripts/build-umbriel.sh /workspace/mkosi.extra
+    bash scripts/build-noctalia-greeter.sh /workspace/mkosi.extra
   '
