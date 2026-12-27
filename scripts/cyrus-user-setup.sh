@@ -7,8 +7,9 @@ if [[ "$EUID" -ne 0 ]]; then
 fi
 
 if ! getent passwd cyrus >/dev/null; then
-  echo "The cyrus account is missing; check /etc/sysusers.d/cyrus.conf." >&2
-  exit 1
+  useradd --create-home --user-group --groups wheel --shell /bin/bash cyrus
+else
+  usermod --append --groups wheel cyrus
 fi
 
 echo "Set a strong password for the Cyrus OS desktop account."
@@ -20,7 +21,6 @@ if [[ "$status" != "P" && "$status" != "PS" ]]; then
   exit 1
 fi
 
-usermod --append --groups wheel cyrus
 install -d -m 0700 -o root -g root /var/lib/cyrus
 install -m 0600 -o root -g root /dev/null /var/lib/cyrus/user-ready
 echo "The cyrus account is ready. Sign in through Noctalia Greeter."
