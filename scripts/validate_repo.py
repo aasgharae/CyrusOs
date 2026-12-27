@@ -31,6 +31,10 @@ else:
             "ImageId must be cyrus-os")
     require(config.getboolean("Build", "ToolsTree", fallback=False),
             "Build must use an isolated mkosi tools tree")
+    require(config.get("Build", "ToolsTreeDistribution", fallback="") == "fedora",
+            "Tools tree must use Fedora to match the target package ecosystem")
+    require(config.get("Build", "ToolsTreeRelease", fallback="") == "45",
+            "Tools tree Fedora release must be pinned to 45")
     require("python3-pefile" in config.get("Build", "ToolsTreePackages", fallback=""),
             "The tools tree must include python3-pefile for UKI generation")
     packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
