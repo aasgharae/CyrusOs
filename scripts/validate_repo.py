@@ -40,13 +40,13 @@ else:
             "The tools tree must include python3-pefile for UKI generation")
     packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
     for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot-unsigned",
-                    "dracut", "wlroots", "xorg-x11-server-Xwayland"):
+                    "dracut", "wlroots", "xorg-x11-server-Xwayland", "xkeyboard-config"):
         require(package in packages, f"Required package missing: {package}")
 
 lock_path = ROOT / "packages/umbriel/source.lock"
 if lock_path.is_file():
     lock = lock_path.read_text(encoding="utf-8")
-    require(bool(re.search(r'^UPSTREAM_VERSION="1\\.1\\.0"$', lock, re.M)),
+    require(bool(re.search(r'^UPSTREAM_VERSION="1\.1\.0"$', lock, re.M)),
             "Umbriel upstream version must be explicitly pinned to 1.1.0")
     require(bool(re.search(r'^UPSTREAM_COMMIT="[0-9a-f]{40}"$', lock, re.M)),
             "Umbriel source must use a full immutable commit SHA")

@@ -2,7 +2,6 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-DESTDIR="${1:-$ROOT/mkosi.extra}"
 
 command -v docker >/dev/null || {
   echo "Docker is required to build Umbriel in the matching Fedora 45 environment." >&2
