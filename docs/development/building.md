@@ -70,7 +70,7 @@ The initial image uses Fedora 45 x86-64 packages and includes:
 - PipeWire and WirePlumber packages for the future desktop session;
 - basic command-line diagnostics and SSH client tools.
 
-No graphical session or user account provisioning is enabled yet. Do not expose this development image to an untrusted network.
+No graphical session or user account provisioning is enabled yet. On first boot, systemd-firstboot requests initial setup (including root password configuration); the CI smoke test verifies UEFI boot through early systemd userspace and intentionally does not claim that first-boot provisioning or multi-user login is complete. Do not expose this development image to an untrusted network.
 
 ## Troubleshooting
 
