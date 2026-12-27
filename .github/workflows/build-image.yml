@@ -1,0 +1,64 @@
+name: Build Cyrus OS image
+
+on:
+  push:
+    branches: ["feature/**", "develop"]
+    paths:
+      - "mkosi.conf"
+      - "mkosi.extra/**"
+      - "mkosi.repart/**"
+      - ".github/workflows/build-image.yml"
+  pull_request:
+    paths:
+      - "mkosi.conf"
+      - "mkosi.extra/**"
+      - "mkosi.repart/**"
+      - ".github/workflows/build-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-x86_64:
+    name: Build Fedora 45 x86-64 disk image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            btrfs-progs dosfstools e2fsprogs fdisk gnupg \
+            mtools ovmf pipx qemu-system-x86 qemu-utils \
+            squashfs-tools systemd-container xfsprogs xz-utils zstd
+
+      - name: Install mkosi
+        run: |
+          pipx install mkosi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/mkosi" --version
+
+      - name: Validate source tree
+        run: make validate
+
+      - name: Build disk image
+        run: mkosi build
+
+      - name: Upload image and package manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyrus-os-f45-x86_64
+          path: |
+            mkosi.output/*.raw
+            mkosi.output/*.json
+            mkosi.output/*.efi
+          if-no-files-found: error
+          retention-days: 7
