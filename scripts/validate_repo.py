@@ -16,7 +16,7 @@ config = ConfigParser(interpolation=None, strict=True)
 try:
     loaded = config.read(ROOT / "mkosi.conf", encoding="utf-8")
     require(bool(loaded), "mkosi.conf is missing or unreadable")
-except Exception as exc:  # report parser errors as validation failures
+except Exception as exc:
     errors.append(f"mkosi.conf could not be parsed: {exc}")
 else:
     require(config.get("Distribution", "Distribution", fallback="") == "fedora",
@@ -26,11 +26,11 @@ else:
     require(config.get("Distribution", "Architecture", fallback="") == "x86-64",
             "Initial build architecture must be x86-64")
     require(config.get("Output", "Format", fallback="") == "disk",
-            "mkosi output must be a bootable disk image")
+            "mkosi output must be a disk image")
     require(config.get("Output", "ImageId", fallback="") == "cyrus-os",
             "ImageId must be cyrus-os")
     packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
-    for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot", "dracut"):
+    for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot-unsigned", "dracut"):
         require(package in packages, f"Required boot package missing: {package}")
 
 required_paths = (
