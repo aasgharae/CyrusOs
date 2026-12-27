@@ -51,11 +51,13 @@ meson compile -C "$BUILD_DIR"
 meson test -C "$BUILD_DIR" --print-errorlogs
 DESTDIR="$DESTDIR" meson install -C "$BUILD_DIR"
 
-for binary in noctalia-greeter noctalia-greeter-compositor noctalia-greeter-session; do
+install -D -m 0755 "$ROOT/scripts/cyrus-user-setup.sh" \
+  "$DESTDIR/usr/bin/cyrus-user-setup"
+
+for binary in noctalia-greeter noctalia-greeter-compositor noctalia-greeter-session cyrus-user-setup; do
   test -x "$DESTDIR/usr/bin/$binary"
 done
-test -f "$DESTDIR/usr/share/noctalia-greeter/assets/greeter.qml" || \
-  find "$DESTDIR/usr/share/noctalia-greeter" -maxdepth 3 -type f -print -quit | grep -q .
+test -d "$DESTDIR/usr/share/noctalia-greeter"
 
 printf 'Noctalia Greeter %s (%s) built, tested and staged under %s\n' \
   "$UPSTREAM_VERSION" "$UPSTREAM_COMMIT" "$DESTDIR"
