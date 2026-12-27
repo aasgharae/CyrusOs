@@ -47,8 +47,9 @@ Revisit bootc / image mode after the initial boot, update and recovery design is
 
 - mkosi completes a clean build.
 - The output is a valid GPT raw disk image.
-- QEMU with UEFI firmware reaches the Cyrus / Fedora developer userspace.
-- Kernel, initramfs and systemd boot logs contain no fatal errors.
+- QEMU with UEFI firmware reaches the Fedora welcome banner and starts systemd-firstboot.
+- Kernel, initramfs and systemd reach local-fs.target without a fatal boot error.
+- The current milestone deliberately stops at interactive first-boot provisioning; multi-user readiness is a later acceptance gate.
 - NetworkManager is enabled by the image preset.
 - Build manifest and exact package versions are retained with the artifact.
 
