@@ -60,6 +60,6 @@ See [the build guide](docs/development/building.md) for host requirements and WS
 
 ## Development status
 
-**Bootstrap implementation.** The repository now contains an initial Fedora 45 x86-64 mkosi disk-image definition, build helpers and structural CI. The image has not yet been built and boot-tested in QEMU; no installer, graphical desktop session or Windows compatibility guarantee is available yet.
+**Bootstrap implementation.** The repository now contains a Fedora 45 x86-64 mkosi disk-image definition, build helpers, structural CI and a QEMU UEFI early-boot check. The image has been built and verified through kernel, initramfs and systemd startup to the interactive systemd-firstboot stage. User provisioning is not yet complete; no installer, graphical desktop session or Windows compatibility guarantee is available yet.
 
 See [the architecture decisions](docs/architecture/) for current decisions and integration contracts.
