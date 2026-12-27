@@ -1,0 +1,2 @@
+# Cyrus OS initial developer image defaults
+enable NetworkManager.service
