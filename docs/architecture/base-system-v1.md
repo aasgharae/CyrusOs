@@ -8,9 +8,9 @@
 
 ## Decision
 
-Use Fedora package repositories and systemd mkosi to assemble a GPT raw disk image. This is a package-based developer image, not a bootc/OSTree immutable deployment. That distinction is intentional: it gives the project a direct, inspectable path to a first bootable image while keeping the build declarative.
+Use Fedora package repositories and systemd mkosi to assemble a GPT raw disk image. This is a package-based developer image, not a bootc / OSTree immutable deployment. That distinction is intentional: it gives the project a direct, inspectable path to a first bootable image while keeping the build declarative.
 
-The image definition is in the repository root `mkosi.conf`. It includes the Linux kernel, systemd, systemd-udev, systemd-boot, dracut and a minimal set of network / diagnostic tools.
+The image definition is in the repository root `mkosi.conf`. It includes the Linux kernel, systemd, systemd-udev, the Fedora 45 `systemd-boot-unsigned` package, dracut and a minimal set of network / diagnostic tools. The unsigned bootloader is for development with Secure Boot disabled; production Secure Boot signing is not implemented.
 
 ## Boot chain
 
@@ -47,7 +47,7 @@ Revisit bootc / image mode after the initial boot, update and recovery design is
 
 - mkosi completes a clean build.
 - The output is a valid GPT raw disk image.
-- QEMU with UEFI firmware reaches the Cyrus/Fedora developer userspace.
+- QEMU with UEFI firmware reaches the Cyrus / Fedora developer userspace.
 - Kernel, initramfs and systemd boot logs contain no fatal errors.
 - NetworkManager is enabled by the image preset.
 - Build manifest and exact package versions are retained with the artifact.
