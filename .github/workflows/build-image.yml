@@ -42,7 +42,7 @@ jobs:
 
       - name: Install mkosi
         run: |
-          pipx install mkosi
+          pipx install 'mkosi[bootable] @ git+https://github.com/systemd/mkosi.git@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b'
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/mkosi" --version
 
