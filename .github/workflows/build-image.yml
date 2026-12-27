@@ -53,7 +53,7 @@ jobs:
       - name: Build disk image
         run: sudo "$(pipx environment --value PIPX_BIN_DIR)/mkosi" build
 
-      - name: UEFI boot smoke test
+      - name: UEFI early-boot smoke test
         shell: bash
         run: |
           set +e
@@ -68,8 +68,8 @@ jobs:
             echo "QEMU exited unexpectedly with status $status" >&2
             exit "$status"
           fi
-          if ! grep -Eiq 'login:|Reached target Multi-User System|Started Getty' /tmp/cyrus-boot.log; then
-            echo "Expected userspace boot marker was not found in the serial console log." >&2
+          if ! grep -Eiq 'Welcome to Fedora Linux 45|Reached target local-fs.target|Starting systemd-firstboot.service' /tmp/cyrus-boot.log; then
+            echo "Expected kernel-to-systemd early-boot marker was not found in the serial console log." >&2
             exit 1
           fi
 
