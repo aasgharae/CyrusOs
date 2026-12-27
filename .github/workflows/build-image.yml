@@ -43,8 +43,9 @@ jobs:
       - name: Install mkosi
         run: |
           pipx install 'mkosi[bootable] @ git+https://github.com/systemd/mkosi.git@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b'
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/mkosi" --version
+          MKOSI_BIN_DIR="$(pipx environment --value PIPX_BIN_DIR)"
+          echo "$MKOSI_BIN_DIR" >> "$GITHUB_PATH"
+          "$MKOSI_BIN_DIR/mkosi" --version
 
       - name: Validate source tree
         run: make validate
