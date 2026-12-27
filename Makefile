@@ -5,7 +5,7 @@ SHELL := /usr/bin/env bash
 help:
 	@printf '%s\n' 'Cyrus OS developer targets:' \
 	  '  make validate  Validate repository structure and shell scripts' \
-	  '  make build     Build the Fedora-based raw disk image with mkosi' \
+	  '  make build     Build Umbriel, then the Fedora-based raw disk image' \
 	  '  make run       Boot the image in QEMU through mkosi' \
 	  '  make clean     Remove mkosi build/output artifacts'
 
@@ -14,6 +14,7 @@ validate:
 	@find scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
 
 build:
+	./scripts/build-umbriel-container.sh
 	mkosi build
 
 run:
@@ -21,4 +22,4 @@ run:
 
 clean:
 	mkosi clean
-	rm -rf mkosi.output
+	rm -rf mkosi.output .build

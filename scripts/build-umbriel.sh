@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 DESTDIR="${1:-$ROOT/mkosi.extra}"
-BUILD_ROOT="${BUILD_ROOT:-$ROOT/.build/umbriel}"
+BUILD_ROOT="${BUILD_ROOT:-/tmp/cyrus-umbriel-build}"
 SOURCE_DIR="$BUILD_ROOT/source"
 BUILD_DIR="$BUILD_ROOT/build"
 
@@ -41,12 +41,15 @@ if [[ "$actual_version" != "$UPSTREAM_VERSION" ]]; then
   exit 1
 fi
 
-meson setup "$BUILD_DIR" "$SOURCE_DIR" \
-  --buildtype=release \
-  --prefix=/usr \
-  -Dtests=disabled \
-  -Dinit=systemd \
-  -Djemalloc=disabled
+if [[ -d "$BUILD_DIR" ]]; then
+  meson setup --wipe "$BUILD_DIR" "$SOURCE_DIR" \
+    --buildtype=release --prefix=/usr \
+    -Dtests=disabled -Dinit=systemd -Djemalloc=disabled
+else
+  meson setup "$BUILD_DIR" "$SOURCE_DIR" \
+    --buildtype=release --prefix=/usr \
+    -Dtests=disabled -Dinit=systemd -Djemalloc=disabled
+fi
 
 meson compile -C "$BUILD_DIR"
 DESTDIR="$DESTDIR" meson install -C "$BUILD_DIR"

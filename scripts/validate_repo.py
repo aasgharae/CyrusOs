@@ -3,6 +3,7 @@
 
 from configparser import ConfigParser
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,18 +39,33 @@ else:
     require("python3-pefile" in config.get("Build", "ToolsTreePackages", fallback=""),
             "The tools tree must include python3-pefile for UKI generation")
     packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
-    for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot-unsigned", "dracut"):
-        require(package in packages, f"Required boot package missing: {package}")
+    for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot-unsigned",
+                    "dracut", "wlroots", "xorg-x11-server-Xwayland"):
+        require(package in packages, f"Required package missing: {package}")
+
+lock_path = ROOT / "packages/umbriel/source.lock"
+if lock_path.is_file():
+    lock = lock_path.read_text(encoding="utf-8")
+    require(bool(re.search(r'^UPSTREAM_VERSION="1\\.1\\.0"$', lock, re.M)),
+            "Umbriel upstream version must be explicitly pinned to 1.1.0")
+    require(bool(re.search(r'^UPSTREAM_COMMIT="[0-9a-f]{40}"$', lock, re.M)),
+            "Umbriel source must use a full immutable commit SHA")
+else:
+    require(False, "Umbriel source lock is missing")
 
 required_paths = (
     "README.md",
     "docs/architecture/desktop-stack-v1.md",
+    "docs/architecture/compositor-umbriel-v1.md",
     "docs/architecture/wayland-compositor-contract.md",
     "docs/architecture/base-system-v1.md",
     "docs/development/building.md",
     "mkosi.conf",
     "Makefile",
+    "packages/umbriel/source.lock",
     "scripts/build-image.sh",
+    "scripts/build-umbriel.sh",
+    "scripts/build-umbriel-container.sh",
     "scripts/run-vm.sh",
     "mkosi.extra/etc/systemd/system-preset/90-cyrus.preset",
 )
@@ -66,4 +82,4 @@ if errors:
     sys.exit(1)
 
 print("Cyrus OS repository structure: OK")
-print("mkosi configuration syntax and required boot package declarations: OK")
+print("mkosi configuration, boot packages and immutable Umbriel source pin: OK")

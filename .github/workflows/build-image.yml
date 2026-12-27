@@ -9,6 +9,7 @@ on:
       - "mkosi.repart/**"
       - "packages/umbriel/**"
       - "scripts/build-umbriel.sh"
+      - "scripts/build-umbriel-container.sh"
       - "scripts/validate_repo.py"
       - ".github/workflows/build-image.yml"
   workflow_dispatch:
@@ -37,25 +38,8 @@ jobs:
             mtools ovmf pipx qemu-system-x86 qemu-utils \
             squashfs-tools systemd-container xfsprogs xz-utils zstd
 
-      - name: Build pinned Umbriel compositor in Fedora 45
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/workspace" \
-            --workdir /workspace \
-            fedora:45 \
-            bash -euo pipefail -c '
-              dnf install --setopt=install_weak_deps=False --assumeyes \
-                git gcc-c++ meson ninja-build pkgconf-pkg-config \
-                wayland-devel wayland-protocols-devel wlroots-devel \
-                libxkbcommon-devel libinput-devel libei-devel systemd-devel \
-                pixman-devel libdrm-devel libdisplay-info-devel \
-                cairo-devel pango-devel libpng-devel tomlplusplus-devel \
-                nlohmann-json-devel libxcb-devel xcb-util-wm-devel \
-                xcb-util-renderutil-devel xcb-util-errors-devel \
-                mesa-libEGL-devel mesa-libGLES-devel mesa-libgbm-devel \
-                lcms2-devel
-              bash scripts/build-umbriel.sh /workspace/mkosi.extra
-            '
+      - name: Build pinned Umbriel compositor and stage it into the image
+        run: ./scripts/build-umbriel-container.sh
 
       - name: Install mkosi
         run: |
