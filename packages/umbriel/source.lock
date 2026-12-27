@@ -1,0 +1,4 @@
+# Immutable upstream source pin for Cyrus OS.
+UPSTREAM_REPOSITORY="https://github.com/noctalia-dev/umbriel.git"
+UPSTREAM_VERSION="1.1.0"
+UPSTREAM_COMMIT="1efffc8e6165d3e047e721fadb16546183c4c7c1"

@@ -17,6 +17,7 @@ For each dependency, record:
 
 | Component | x86-64 Linux | ARM64 Linux | Required evidence |
 | --- | --- | --- | --- |
+| Umbriel compositor | Source build gate in CI; runtime pending | Upstream build target documented; Cyrus test pending | Clean build, launcher/session files, Wayland session, input/output, lock, shell integration |
 | Flea | Pending | Pending | Clean build, launch, file operations, search, multi-monitor |
 | Noctalia | Pending | Pending | Clean build, session startup, shell and protocol integration |
 | Noctalia Launcher | Pending | Pending | Launch, search, keyboard navigation, app discovery |

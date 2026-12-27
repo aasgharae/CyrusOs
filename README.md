@@ -15,28 +15,31 @@ Cyrus OS is an independent desktop operating system project built around the Lin
 - Fedora Linux 45 minimal package base
 - Linux kernel from Fedora packages (no custom kernel patches yet)
 - UEFI / systemd-boot boot path, assembled by systemd mkosi
-- Wayland desktop planned; compositor not selected yet
+- Wayland compositor: Umbriel 1.1.0, pinned and built from source in CI
+- Desktop shell / taskbar / launcher: Noctalia (integration pending)
+- File manager: Flea (integration pending)
 - Wine, with DXVK / VKD3D-Proton where appropriate, planned
 - PipeWire audio and NetworkManager networking
 - QEMU virtual-machine testing
 
 The current image definition is a package-based mkosi disk image, not a bootc / OSTree system. See [Base System v1.0](docs/architecture/base-system-v1.md).
 
-## Desktop Stack v1.0
+## Desktop stack
 
-The first desktop decisions are recorded in [the Desktop Stack ADR](docs/architecture/desktop-stack-v1.md).
+The first desktop decisions are recorded in [the Desktop Stack ADR](docs/architecture/desktop-stack-v1.md). The compositor decision is documented in [the Umbriel ADR](docs/architecture/compositor-umbriel-v1.md).
 
 | Component | Selected project | Intended role |
 | --- | --- | --- |
+| Compositor | [Umbriel](https://github.com/noctalia-dev/umbriel) | Wayland compositor and window management |
 | File manager | [Flea](https://github.com/thisisgm/flea) | Cyrus file manager application |
 | Taskbar / shell | [Noctalia](https://github.com/noctalia-dev/noctalia) | Panel, taskbar-related functionality, widgets and shell services |
 | Start menu / launcher | [Noctalia Launcher](https://github.com/noctalia-dev/noctalia) | Start-style application entry point |
 
-These components are selected but are not yet integrated into the image. Exact revisions, licenses, build requirements and architecture support must be verified before packaging.
+Umbriel is pinned to an immutable upstream commit. Its build is performed in a Fedora 45 environment and staged into the mkosi image. The full graphical session is not complete: user provisioning, greeter / lock flow, Noctalia integration and runtime tests remain open.
 
 ## Build the developer image
 
-On a supported Linux host with mkosi, QEMU and OVMF installed:
+On a supported Linux host with mkosi, QEMU, OVMF and Docker installed:
 
 ```bash
 make validate
@@ -44,7 +47,7 @@ make build
 make run
 ```
 
-See [the build guide](docs/development/building.md) for host requirements and WSL2 notes. The output is written to `mkosi.output/`.
+The image build workflow compiles the pinned Umbriel source in Fedora 45 before assembling the disk image. See [the build guide](docs/development/building.md) for host requirements and WSL2 notes. The output is written to `mkosi.output/`.
 
 ## Repository map
 
@@ -54,12 +57,12 @@ See [the build guide](docs/development/building.md) for host requirements and WS
 - `desktop/` — compositor integration and desktop components
 - `runtime/` — Wine and compatibility runtime
 - `installer/` — installation and recovery tooling
-- `packages/` — package definitions
+- `packages/` — package definitions and upstream pins
 - `tests/` — integration and compatibility tests
-- `docs/` — architecture and development documentation
+- `docs/` — architecture and development decisions
 
 ## Development status
 
-**Bootstrap implementation.** The repository now contains a Fedora 45 x86-64 mkosi disk-image definition, build helpers, structural CI and a QEMU UEFI early-boot check. The image has been built and verified through kernel, initramfs and systemd startup to the interactive systemd-firstboot stage. User provisioning is not yet complete; no installer, graphical desktop session or Windows compatibility guarantee is available yet.
+**Early developer image.** The repository contains a Fedora 45 x86-64 mkosi disk-image definition, build helpers, structural CI and a QEMU UEFI early-boot check. The image can reach the interactive systemd-firstboot stage. User provisioning and a usable graphical desktop session are not yet complete; no installer or Windows compatibility guarantee is available yet.
 
 See [the architecture decisions](docs/architecture/) for current decisions and integration contracts.

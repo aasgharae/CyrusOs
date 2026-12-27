@@ -35,11 +35,9 @@ Integration:
 
 The Noctalia launcher is selected for a consistent Start-style entry point alongside the shell. Cyrus may provide branded layout, search configuration and application categories without unnecessarily forking upstream.
 
-## Required compositor contract
+## Required compositor
 
-Noctalia requires compositor-provided Wayland functionality. Validate the protocols and behavior in [the compositor contract](wayland-compositor-contract.md), including layer-shell, session lock, idle handling, clipboard, foreign toplevels, workspaces and fractional scaling.
-
-A protocol being advertised is not sufficient; behavior must be tested with Noctalia on the target compositor.
+Umbriel is selected as the initial Wayland compositor for the Noctalia shell. See [the Umbriel compositor ADR](compositor-umbriel-v1.md) and [the compositor contract](wayland-compositor-contract.md). The compositor is a separate system component and must not be confused with Noctalia itself.
 
 ## License and supply-chain gate
 

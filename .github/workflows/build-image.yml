@@ -2,17 +2,14 @@ name: Build Cyrus OS image
 
 on:
   push:
-    branches: ["feature/**", "develop"]
+    branches: ["main"]
     paths:
       - "mkosi.conf"
       - "mkosi.extra/**"
       - "mkosi.repart/**"
-      - ".github/workflows/build-image.yml"
-  pull_request:
-    paths:
-      - "mkosi.conf"
-      - "mkosi.extra/**"
-      - "mkosi.repart/**"
+      - "packages/umbriel/**"
+      - "scripts/build-umbriel.sh"
+      - "scripts/validate_repo.py"
       - ".github/workflows/build-image.yml"
   workflow_dispatch:
 
@@ -27,7 +24,7 @@ jobs:
   build-x86_64:
     name: Build Fedora 45 x86-64 disk image
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,6 +36,26 @@ jobs:
             btrfs-progs debian-archive-keyring dnf dosfstools e2fsprogs fdisk gnupg \
             mtools ovmf pipx qemu-system-x86 qemu-utils \
             squashfs-tools systemd-container xfsprogs xz-utils zstd
+
+      - name: Build pinned Umbriel compositor in Fedora 45
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            fedora:45 \
+            bash -euo pipefail -c '
+              dnf install --setopt=install_weak_deps=False --assumeyes \
+                git gcc-c++ meson ninja-build pkgconf-pkg-config \
+                wayland-devel wayland-protocols-devel wlroots-devel \
+                libxkbcommon-devel libinput-devel libei-devel systemd-devel \
+                pixman-devel libdrm-devel libdisplay-info-devel \
+                cairo-devel pango-devel libpng-devel tomlplusplus-devel \
+                nlohmann-json-devel libxcb-devel xcb-util-wm-devel \
+                xcb-util-renderutil-devel xcb-util-errors-devel \
+                mesa-libEGL-devel mesa-libGLES-devel mesa-libgbm-devel \
+                lcms2-devel
+              bash scripts/build-umbriel.sh /workspace/mkosi.extra
+            '
 
       - name: Install mkosi
         run: |

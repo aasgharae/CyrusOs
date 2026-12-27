@@ -2,8 +2,7 @@ name: Validate Cyrus OS
 
 on:
   push:
-    branches: [main, "feature/**", "develop"]
-  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
