@@ -1,0 +1,14 @@
+/mkosi.output/
+/mkosi.cache/
+/mkosi.tools/
+/build/
+/dist/
+*.raw
+*.qcow2
+*.iso
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.idea/
