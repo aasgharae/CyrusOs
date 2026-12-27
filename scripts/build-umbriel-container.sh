@@ -16,7 +16,7 @@ docker run --rm \
     dnf install --setopt=install_weak_deps=False --assumeyes \
       git gcc gcc-c++ meson ninja-build pkgconf-pkg-config \
       wayland-devel wayland-protocols-devel wlroots-devel \
-      libxkbcommon-devel libinput-devel libei-devel systemd-devel \
+      libxkbcommon-devel libinput-devel libei-devel libeis-devel systemd-devel \
       pixman-devel libdrm-devel libdisplay-info-devel \
       cairo-devel pango-devel libpng-devel tomlplusplus-devel \
       nlohmann-json-devel libxcb-devel xcb-util-wm-devel \
