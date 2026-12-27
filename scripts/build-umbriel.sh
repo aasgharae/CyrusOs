@@ -54,9 +54,21 @@ fi
 meson compile -C "$BUILD_DIR"
 DESTDIR="$DESTDIR" meson install -C "$BUILD_DIR"
 
+# Ship the upstream defaults as a system config, then make the selected shell
+# the only desktop autostart and route the lock shortcut to Noctalia's PAM lock.
+config="$DESTDIR/etc/xdg/umbriel/config.toml"
+install -D -m 0644 "$SOURCE_DIR/examples/config.toml" "$config"
+sed -i \
+  -e 's|^# autostart = \["noctalia", "kitty"\]|autostart = ["noctalia"]|' \
+  -e 's|^"Mod+Ctrl+L" = { action = "session-lock", repeat = false }|"Mod+Ctrl+L" = "spawn noctalia msg session lock"|' \
+  "$config"
+
+grep -Fq 'autostart = ["noctalia"]' "$config"
+grep -Fq '"Mod+Ctrl+L" = "spawn noctalia msg session lock"' "$config"
+
 test -x "$DESTDIR/usr/bin/umbriel"
 test -x "$DESTDIR/usr/bin/start-umbriel"
 test -f "$DESTDIR/usr/share/wayland-sessions/umbriel.desktop"
 
-printf 'Umbriel %s (%s) built and staged under %s\n' \
+printf 'Umbriel %s (%s) built and staged with Noctalia autostart under %s\n' \
   "$UPSTREAM_VERSION" "$UPSTREAM_COMMIT" "$DESTDIR"
