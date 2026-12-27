@@ -36,7 +36,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes \
-            btrfs-progs dnf dosfstools e2fsprogs fdisk gnupg \
+            btrfs-progs debian-archive-keyring dnf dosfstools e2fsprogs fdisk gnupg \
             mtools ovmf pipx qemu-system-x86 qemu-utils \
             squashfs-tools systemd-container xfsprogs xz-utils zstd
 
