@@ -29,6 +29,10 @@ else:
             "mkosi output must be a disk image")
     require(config.get("Output", "ImageId", fallback="") == "cyrus-os",
             "ImageId must be cyrus-os")
+    require(config.getboolean("Build", "ToolsTree", fallback=False),
+            "Build must use an isolated mkosi tools tree")
+    require("python3-pefile" in config.get("Build", "ToolsTreePackages", fallback=""),
+            "The tools tree must include python3-pefile for UKI generation")
     packages = set(config.get("Content", "Packages", fallback="").replace("\n", " ").split())
     for package in ("kernel-core", "systemd", "systemd-udev", "systemd-boot-unsigned", "dracut"):
         require(package in packages, f"Required boot package missing: {package}")
