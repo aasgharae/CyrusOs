@@ -14,7 +14,7 @@ docker run --rm \
   fedora:45 \
   bash -euo pipefail -c '
     dnf install --setopt=install_weak_deps=False --assumeyes \
-      git gcc gcc-c++ meson ninja-build pkgconf-pkg-config \
+      git gcc gcc-c++ meson ninja-build pkgconf-pkg-config diffutils \
       wayland-devel wayland-protocols-devel wlroots-devel \
       libxkbcommon-devel libinput-devel libei-devel libeis-devel systemd-devel \
       pixman-devel libdrm-devel libdisplay-info-devel \
