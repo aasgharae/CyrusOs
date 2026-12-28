@@ -8,6 +8,8 @@ on:
       - "mkosi.extra/**"
       - "mkosi.repart/**"
       - "packages/umbriel/**"
+      - "packages/noctalia-greeter/**"
+      - "scripts/build-noctalia-greeter.sh"
       - "scripts/build-umbriel.sh"
       - "scripts/build-umbriel-container.sh"
       - "scripts/validate_repo.py"
