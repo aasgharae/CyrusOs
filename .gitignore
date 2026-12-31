@@ -14,3 +14,9 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Windows desktop app
+/windows/node_modules/
+/windows/dist/
+/windows/src-tauri/target/
+/windows/src-tauri/Cargo.lock
