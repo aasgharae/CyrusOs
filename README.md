@@ -1,68 +1,48 @@
-# Cyrus OS
+# Cyrus Desktop
 
-Cyrus OS is an independent desktop operating system project built around the Linux kernel, with a modern desktop experience and a strong focus on practical Windows application compatibility.
+Cyrus is pivoting from an independent Linux distribution to a lightweight, installable desktop environment for Windows 11. The existing Linux OS research and implementation are retained in Git history while active product development focuses on Windows.
 
-## Project principles
+## Product goal
 
-- **Usability first:** build a coherent, maintainable operating system rather than disconnected demos.
-- **Evidence-based selection:** compare source, licenses, maintenance, dependencies, architecture support, performance and tests before adopting components.
-- **Pragmatic implementation:** Rust is preferred for new system components, but mature C, C++ or other implementations remain valid when they are the better engineering choice.
-- **Honest compatibility:** Windows applications will use the Wine ecosystem. Applications requiring unsupported kernel drivers, anti-cheat, DRM or proprietary services may not work.
-- **Incremental delivery:** validate x86-64 first; bring up ARM64 as a separately tested target.
+Provide a coherent alternative desktop experience on top of Windows without replacing the Windows kernel, drivers, services, or recovery mechanisms. Cyrus will progressively provide its own launcher, desktop surface, file manager, settings hub, and system utilities.
 
-## Initial platform
+## Current implementation
 
-- Fedora Linux 45 minimal package base
-- Linux kernel from Fedora packages (no custom kernel patches yet)
-- UEFI / systemd-boot boot path, assembled by systemd mkosi
-- Wayland compositor: Umbriel 1.1.0, pinned and built from source in CI
-- Desktop shell / taskbar / launcher: Noctalia (integration pending)
-- File manager: Flea (integration pending)
-- Wine, with DXVK / VKD3D-Proton where appropriate, planned
-- PipeWire audio and NetworkManager networking
-- QEMU virtual-machine testing
+The first Windows prototype lives in `windows/` and uses:
+- Rust for the native application and OS integration boundaries.
+- Tauri 2 for the desktop application host.
+- TypeScript and CSS for the user interface.
+- Windows APIs and documented URI schemes for OS integration.
 
-The current image definition is a package-based mkosi disk image, not a bootc / OSTree system. See [Base System v1.0](docs/architecture/base-system-v1.md).
+The initial prototype is an ordinary, reversible desktop application. It does **not** replace the Windows shell, alter registry shell keys, disable Explorer, or modify system files. Shell replacement and startup integration are gated on reliable install, recovery, accessibility, and multi-session testing.
 
-## Desktop stack
+## Build on Windows 11
 
-The first desktop decisions are recorded in [the Desktop Stack ADR](docs/architecture/desktop-stack-v1.md). The compositor decision is documented in [the Umbriel ADR](docs/architecture/compositor-umbriel-v1.md).
+Prerequisites: Windows 11 x64, Rust stable with the MSVC toolchain, Node.js LTS/npm, Microsoft C++ Build Tools, and WebView2 Runtime.
 
-| Component | Selected project | Intended role |
-| --- | --- | --- |
-| Compositor | [Umbriel](https://github.com/noctalia-dev/umbriel) | Wayland compositor and window management |
-| File manager | [Flea](https://github.com/thisisgm/flea) | Cyrus file manager application |
-| Taskbar / shell | [Noctalia](https://github.com/noctalia-dev/noctalia) | Panel, taskbar-related functionality, widgets and shell services |
-| Start menu / launcher | [Noctalia Launcher](https://github.com/noctalia-dev/noctalia) | Start-style application entry point |
-
-Umbriel is pinned to an immutable upstream commit. Its build is performed in a Fedora 45 environment and staged into the mkosi image. The full graphical session is not complete: user provisioning, greeter / lock flow, Noctalia integration and runtime tests remain open.
-
-## Build the developer image
-
-On a supported Linux host with mkosi, QEMU, OVMF and Docker installed:
-
-```bash
-make validate
-make build
-make run
+```powershell
+cd windows
+npm install
+npm run tauri dev
 ```
 
-The image build workflow compiles the pinned Umbriel source in Fedora 45 before assembling the disk image. See [the build guide](docs/development/building.md) for host requirements and WSL2 notes. The output is written to `mkosi.output/`.
+Release build: `npm run tauri build`.
 
-## Repository map
+## Roadmap
 
-- `boot/` — boot configuration and assets
-- `kernel/` — kernel policy and future patches
-- `system/` — base OS configuration and services
-- `desktop/` — compositor integration and desktop components
-- `runtime/` — Wine and compatibility runtime
-- `installer/` — installation and recovery tooling
-- `packages/` — package definitions and upstream pins
-- `tests/` — integration and compatibility tests
-- `docs/` — architecture and development decisions
+1. Foundation: app shell, safe file browsing, app shortcuts and system overview.
+2. Daily-use tools: richer file manager, settings hub, search, clipboard history and process viewer.
+3. Desktop shell: optional taskbar/launcher and startup integration, with Explorer recovery path.
+4. Distribution: signed installer, update channel, diagnostics and rollback.
 
-## Development status
+## Safety
 
-**Early developer image.** The repository contains a Fedora 45 x86-64 mkosi disk-image definition, build helpers, structural CI and a QEMU UEFI early-boot check. The image can reach the interactive systemd-firstboot stage. User provisioning and a usable graphical desktop session are not yet complete; no installer or Windows compatibility guarantee is available yet.
+Cyrus runs as a normal user by default. File operations must be explicit and non-destructive; elevated actions require separate consent. Windows remains the underlying OS and its recovery paths must remain available.
 
-See [the architecture decisions](docs/architecture/) for current decisions and integration contracts.
+## Repository layout
+
+- `windows/` — Windows desktop application
+- `docs/windows-desktop-v1.md` — architecture, scope and implementation gates
+- `boot/`, `kernel/`, `system/`, `runtime/`, `installer/`, `packages/` — retained Linux OS work and research
+
+The Windows prototype is an early development build, not yet a production shell replacement or signed installer.
