@@ -1,0 +1,33 @@
+name: Cyrus Desktop — Windows CI
+on:
+  push:
+    branches: ["main"]
+    paths: ["windows/**", "docs/windows-desktop-v1.md", ".github/workflows/windows-desktop.yml"]
+  pull_request:
+    paths: ["windows/**", "docs/windows-desktop-v1.md", ".github/workflows/windows-desktop.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install frontend dependencies
+        working-directory: windows
+        run: npm install
+      - name: Build frontend
+        working-directory: windows
+        run: npm run build
+      - name: Check Rust application
+        working-directory: windows/src-tauri
+        run: cargo check
