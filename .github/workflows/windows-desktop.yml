@@ -31,3 +31,13 @@ jobs:
       - name: Check Rust application
         working-directory: windows/src-tauri
         run: cargo check
+      - name: Build Windows executable
+        working-directory: windows
+        run: npm run tauri build -- --no-bundle
+      - name: Upload preview executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyrus-desktop-windows-x64
+          path: windows/src-tauri/target/release/cyrus-desktop.exe
+          if-no-files-found: error
+          retention-days: 14
