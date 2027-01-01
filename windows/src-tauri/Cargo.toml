@@ -1,6 +1,6 @@
 [package]
 name = "cyrus-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "A lightweight desktop environment for Windows"
 authors = ["Cyrus Project"]
 edition = "2021"
