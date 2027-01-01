@@ -12,6 +12,7 @@ const app=document.querySelector<HTMLDivElement>("#app")!;
 let active="Home",currentPath="",backStack:string[]=[],forwardStack:string[]=[],locations:Location[]=[],appsCache:AppEntry[]=[];
 let startOpen=false,searchOpen=false,taskTimer:number|undefined;
 const thumbnailCache=new Map<string,string|null>();
+function cacheThumbnail(path:string,value:string|null){thumbnailCache.delete(path);thumbnailCache.set(path,value);while(thumbnailCache.size>250){const oldest=thumbnailCache.keys().next().value;if(oldest===undefined)break;thumbnailCache.delete(oldest)}}
 function readPinnedApps():AppEntry[]{try{return JSON.parse(localStorage.getItem("cyrus-pinned-apps")||"[]") as AppEntry[]}catch{return []}}
 function savePinnedApps(items:AppEntry[]){try{localStorage.setItem("cyrus-pinned-apps",JSON.stringify(items))}catch{}}
 function togglePinnedApp(item:AppEntry){const all=readPinnedApps(),exists=all.some(x=>x.path===item.path);savePinnedApps(exists?all.filter(x=>x.path!==item.path):[...all,item]);}
@@ -83,7 +84,7 @@ async function files(c:HTMLElement){
      thumbObserver?.unobserve(btn);
      const apply=(src:string|null)=>{if(src&&btn.isConnected){const holder=btn.querySelector<HTMLElement>(".file-preview");if(holder)holder.innerHTML='<img loading="lazy" alt="" src="'+src+'"/>'}};
      if(thumbnailCache.has(p)){apply(thumbnailCache.get(p)!);continue}
-     void invoke<string|null>("image_thumbnail",{path:p}).then(src=>{thumbnailCache.set(p,src);apply(src)}).catch(()=>{thumbnailCache.set(p,null)});
+     void invoke<string|null>("image_thumbnail",{path:p}).then(src=>{cacheThumbnail(p,src);apply(src)}).catch(()=>{cacheThumbnail(p,null)});
     }
    },{root:list,rootMargin:"140px"});
    list.querySelectorAll<HTMLButtonElement>("[data-thumbnail-path]").forEach(btn=>thumbObserver?.observe(btn));
@@ -103,7 +104,7 @@ async function files(c:HTMLElement){
   if(entry.is_dir)return;
   if(["jpg","jpeg","png","gif","bmp","webp"].includes(ext)){
    pane.insertAdjacentHTML("beforeend",'<div class="preview-loading">Loading preview…</div>');
-   try{let src=thumbnailCache.get(entry.path);if(src===undefined){src=await invoke<string|null>("image_thumbnail",{path:entry.path});thumbnailCache.set(entry.path,src)}if(!pane.isConnected||selectedPath!==entry.path)return;pane.innerHTML='<div class="preview-meta"><b>'+esc(entry.name)+'</b><small>'+bytes(entry.size)+'</small></div>'+(src?'<img class="preview-image" alt="'+esc(entry.name)+'" src="'+src+'"/>':'<span>Preview unavailable for this image.</span>')}catch{pane.innerHTML='<div class="preview-meta"><b>'+esc(entry.name)+'</b><small>'+bytes(entry.size)+'</small></div><span>Preview unavailable.</span>'}
+   try{let src=thumbnailCache.get(entry.path);if(src===undefined){src=await invoke<string|null>("image_thumbnail",{path:entry.path});cacheThumbnail(entry.path,src)}if(!pane.isConnected||selectedPath!==entry.path)return;pane.innerHTML='<div class="preview-meta"><b>'+esc(entry.name)+'</b><small>'+bytes(entry.size)+'</small></div>'+(src?'<img class="preview-image" alt="'+esc(entry.name)+'" src="'+src+'"/>':'<span>Preview unavailable for this image.</span>')}catch{pane.innerHTML='<div class="preview-meta"><b>'+esc(entry.name)+'</b><small>'+bytes(entry.size)+'</small></div><span>Preview unavailable.</span>'}
   }else if(["mp4","mkv","mov","avi","wmv","webm","m4v"].includes(ext)){pane.insertAdjacentHTML("beforeend",'<span class="preview-video">▶ Video file · '+esc(ext.toUpperCase())+'</span>')}
  }
  c.querySelector("#rename-item")?.addEventListener("click",async()=>{if(!selectedPath)return;const old=selectedPath.split(/[\\\\/]/).pop()||"";const name=prompt("Rename item:",old);if(!name?.trim()||name.trim()===old)return;try{await invoke("rename_path",{path:selectedPath,newName:name.trim()});await load(currentPath||undefined,false)}catch(e){showError(e)}});
