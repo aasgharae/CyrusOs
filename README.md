@@ -15,17 +15,18 @@ The Tauri application uses the Windows WebView2 runtime. Windows 10 installation
 - Home dashboard, navigation and Cyrus Start menu.
 - Cyrus taskbar with quick navigation, global search and local clock.
 - Global search with Ctrl+K for Cyrus pages and discovered Start Menu apps.
-- File manager with common profile locations, navigation, back/forward/up/refresh, live filtering, safe new-folder creation and opening files through Windows.
+- File manager with common profile locations, drive listing, navigation, back/forward/up/refresh, live filtering, safe new-folder creation, image thumbnails for JPG/JPEG/PNG/GIF/BMP/WebP and list/grid views; video files currently show a video-type tile, not a decoded frame.
 - Application catalog from user/shared Start Menu .lnk and .url shortcuts.
 - System overview and read-only process monitor.
 - Windows Settings hub using an explicit allowlist of official ms-settings pages.
 - Three lightweight appearance themes: Modern, Imperial and Persian Dark. The selected theme is stored locally and applied without downloading theme assets or starting additional processes.
+- Optional per-user Cyrus shell integration with a saved Explorer shell setting and an emergency `--restore-shell` recovery path. It is opt-in and not activated by normal installation.
 
 ## Performance and safety
 
-Cyrus runs as a regular user-mode Windows application. It does not replace Explorer, change Winlogon or registry shell values, disable Windows components, install background services, or request administrator privileges. File creation is limited to a new child folder. Process monitoring is read-only. App launch is limited to Start Menu shortcuts.
+Cyrus runs as a regular user-mode Windows application and does not request administrator privileges for normal use. Optional shell integration changes only the current user's Custom User Interface policy value under HKCU after explicit confirmation; it backs up the previous value and provides a restore path. It does not modify HKLM or system-wide Winlogon settings. The current in-app taskbar/window surface is not yet a full implementation of every native Windows taskbar, notification-area, multi-monitor or window-management feature. File creation is limited to a new child folder. Process monitoring is read-only. App launch is limited to Start Menu shortcuts.
 
-Themes are CSS-only and share the same application runtime. They do not create extra windows, processes or background services. Cyrus is a companion desktop workspace, not a replacement for the Windows kernel or a claim that the entire Windows OS uses less memory.
+Themes are CSS-only and share the same application runtime. They do not create extra windows, processes or background services. Cyrus is a desktop workspace and an initial reversible shell integration, not a replacement for the Windows kernel. It is not yet a certified production shell and no lower-memory-than-Windows claim is made.
 
 ## Build on Windows
 
