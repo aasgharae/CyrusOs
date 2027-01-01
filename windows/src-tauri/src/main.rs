@@ -137,6 +137,9 @@ fn run_shell_host() {
  let result=Command::new(exe).arg("--cyrus-shell").spawn().and_then(|mut child|child.wait());
  // If Cyrus exits or fails to start, restore a usable Windows desktop for this session.
  let _=result;
+ // Restore the user's previous shell policy before falling back to Explorer.
+ // Without this, the next sign-in could launch Cyrus again and repeat a crash loop.
+ let _=disable_shell();
  let _=Command::new("explorer.exe").spawn();
 }
 
