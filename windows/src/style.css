@@ -40,3 +40,23 @@ body{background-image:linear-gradient(90deg,rgba(7,11,20,.78),rgba(7,11,20,.38))
 
 /* Cyrus shell desktop shortcuts and power flyout */
 .desktop-head{margin-top:30px}.desktop-items{display:flex;flex-wrap:wrap;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,19,32,.58);backdrop-filter:blur(14px);min-height:84px}.desktop-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;min-height:76px;padding:10px 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font-size:10px;text-align:center;overflow-wrap:anywhere;cursor:pointer}.desktop-item:hover{background:rgba(119,151,220,.16);border-color:#526b99}.desktop-item-icon{font-size:27px;color:#b8caff;text-shadow:0 2px 6px #000}.power-button{width:30px;height:30px;margin-left:10px;border:1px solid #40506a;border-radius:9px;background:#1a263b;color:#e5eaf4;font-size:17px;cursor:pointer}.power-button:hover{background:#2b3d5d}.power-backdrop{position:fixed;inset:0;z-index:90;background:transparent}.power-menu{position:fixed;right:18px;bottom:66px;z-index:91;display:flex;flex-direction:column;gap:5px;width:190px;padding:12px;border:1px solid #35445e;border-radius:14px;background:#111b2d;box-shadow:0 16px 48px #0009;color:#edf2fb}.power-menu b{padding:5px 8px 9px;font-size:12px}.power-menu button{padding:10px 12px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font-size:12px;cursor:pointer}.power-menu button:hover{background:#263653}
+
+
+/* File manager image previews and compact thumbnail grid */
+.file-view-switch{display:flex;gap:4px;margin-left:auto;margin-right:6px}
+.file-view-switch .selected{background:#263b60;border-color:#5874a5;color:#fff}
+.file-preview{width:38px;height:34px;flex:0 0 38px;display:grid;place-items:center;overflow:hidden;border:1px solid #35445e;border-radius:7px;background:#1a2941;color:#aebde0;font-size:19px}
+.file-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.folder-preview{background:#34446b;color:#c5d5ff}
+.video-glyph{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#a77b2d;color:#fff;font-size:10px;padding-left:2px}
+.thumb-placeholder{opacity:.7}
+.file-row.has-thumbnail .file-name{min-width:0}
+.file-list.thumbnail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;padding:12px}
+.file-list.thumbnail-grid .file-row{min-width:0;min-height:145px;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:9px;border:1px solid #293852;border-radius:11px;background:rgba(15,25,43,.78)}
+.file-list.thumbnail-grid .file-row:hover,.file-list.thumbnail-grid .file-row.active{background:#1b2944;border-color:#5874a5}
+.file-list.thumbnail-grid .file-preview{width:100%;height:92px;flex:auto;border:0;border-radius:7px;background:#202e47;font-size:26px}
+.file-list.thumbnail-grid .file-preview img{object-fit:contain;background:#101a2b}
+.file-list.thumbnail-grid .file-name{width:100%;flex:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:11px}
+.file-list.thumbnail-grid .file-row small{font-size:9px}
+.file-list.thumbnail-grid .row-arrow{display:none}
+@media(max-width:760px){.file-list.thumbnail-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.file-list.thumbnail-grid .file-preview{height:76px}}
