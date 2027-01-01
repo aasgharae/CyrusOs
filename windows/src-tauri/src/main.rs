@@ -10,7 +10,8 @@ use sysinfo::System;
 #[derive(Serialize)] struct AppEntry { name:String, path:String }
 #[derive(Serialize)] struct ProcessEntry { pid:u32, name:String, cpu:f32, memory:u64 }
 #[derive(Serialize)] struct KnownLocation { name:String, path:String, icon:String }
-#[derive(Serialize)] struct DesktopEntry { name:String, path:String, is_dir:bool }\n#[derive(Serialize)] struct DriveEntry { name:String, path:String, total:u64, available:u64 }
+#[derive(Serialize)] struct DesktopEntry { name:String, path:String, is_dir:bool }
+#[derive(Serialize)] struct DriveEntry { name:String, path:String, total:u64, available:u64 }
 #[tauri::command]
 fn list_directory(path:Option<String>)->Result<Vec<FileEntry>,String>{
  let target=match path {Some(v) if !v.trim().is_empty()=>PathBuf::from(v),_=>std::env::var_os("USERPROFILE").map(PathBuf::from).ok_or_else(||"Windows user profile is unavailable".to_string())?};
