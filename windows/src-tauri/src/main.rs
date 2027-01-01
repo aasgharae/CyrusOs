@@ -36,6 +36,36 @@ fn list_drives()->Vec<DriveEntry>{
  result.sort_by(|a,b|a.path.to_lowercase().cmp(&b.path.to_lowercase()));result
 }
 #[tauri::command]
+fn list_desktop_items()->Vec<DesktopEntry>{
+ let mut roots=Vec::new();
+ if let Some(home)=std::env::var_os("USERPROFILE"){roots.push(PathBuf::from(home).join("Desktop"));}
+ if let Some(public)=std::env::var_os("PUBLIC"){roots.push(PathBuf::from(public).join("Desktop"));}
+ let mut items=Vec::new();
+ for root in roots {
+  let Ok(entries)=fs::read_dir(root) else{continue};
+  for entry in entries.flatten(){
+   let path=entry.path();
+   let Ok(meta)=entry.metadata() else{continue};
+   let name=entry.file_name().to_string_lossy().into_owned();
+   if name.starts_with('.') {continue}
+   items.push(DesktopEntry{name,path:path.to_string_lossy().into_owned(),is_dir:meta.is_dir()});
+  }
+ }
+ items.sort_by(|a,b|a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+ items.dedup_by(|a,b|a.path.eq_ignore_ascii_case(&b.path));
+ items
+}
+#[tauri::command]
+fn power_action(action:String)->Result<(),String>{
+ match action.as_str(){
+  "lock"=>Command::new("rundll32.exe").args(["user32.dll,LockWorkStation"]).spawn().map(|_|()).map_err(|e|format!("Could not lock Windows: {e}")),
+  "signout"=>Command::new("shutdown.exe").args(["/l"]).spawn().map(|_|()).map_err(|e|format!("Could not sign out: {e}")),
+  "restart"=>Command::new("shutdown.exe").args(["/r","/t","0"]).spawn().map(|_|()).map_err(|e|format!("Could not restart Windows: {e}")),
+  "shutdown"=>Command::new("shutdown.exe").args(["/s","/t","0"]).spawn().map(|_|()).map_err(|e|format!("Could not shut down Windows: {e}")),
+  _=>Err("Unsupported power action".into())
+ }
+}
+#[tauri::command]
 fn create_directory(parent:String,name:String)->Result<(),String>{
  let clean=name.trim();
  if clean.is_empty() || clean=="." || clean==".." || clean.contains('\\') || clean.contains('/') || clean.contains(':') {return Err("Enter a valid folder name without path separators".into())}
