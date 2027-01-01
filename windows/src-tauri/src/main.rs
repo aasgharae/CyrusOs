@@ -153,7 +153,8 @@ fn image_thumbnail(path:String)->Result<Option<String>,String>{
  use base64::Engine;
  Ok(Some(format!("data:image/jpeg;base64,{}",base64::engine::general_purpose::STANDARD.encode(bytes.into_inner()))))
 }
-\nfn main(){
+
+fn main(){
  if std::env::args().any(|a|a=="--restore-shell"){let _=disable_shell();let _=Command::new("explorer.exe").spawn();return}
  if std::env::args().any(|a|a=="--cyrus-shell-host"){run_shell_host();return}
  let shell_mode=std::env::args().any(|a|a=="--cyrus-shell");
