@@ -156,7 +156,7 @@ fn copy_tree(source:&std::path::Path,destination:&std::path::Path)->Result<(),St
 #[tauri::command]
 fn rename_path(path:String,new_name:String)->Result<(),String>{
  let name=new_name.trim();
- if name.is_empty()||name=="."||name==".."||name.contains('\\\\')||name.contains('/')||name.contains(':'){return Err("Enter a valid new name".into())}
+ if name.is_empty()||name=="."||name==".."||name.contains('\\')||name.contains('/')||name.contains(':'){return Err("Enter a valid new name".into())}
  let source=PathBuf::from(path);
  let meta=fs::symlink_metadata(&source).map_err(|e|format!("Cannot inspect item: {e}"))?;
  if meta.file_type().is_symlink(){return Err("Renaming symbolic links is disabled".into())}
