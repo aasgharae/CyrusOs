@@ -138,6 +138,54 @@ fn run_shell_host() {
  let _=Command::new("explorer.exe").spawn();
 }
 
+
+fn copy_tree(source:&std::path::Path,destination:&std::path::Path)->Result<(),String>{
+ let meta=fs::symlink_metadata(source).map_err(|e|e.to_string())?;
+ if meta.file_type().is_symlink(){return Err("Copying symbolic links is not supported".into())}
+ if meta.is_file(){fs::copy(source,destination).map_err(|e|format!("Copy failed: {e}"))?;return Ok(())}
+ if !meta.is_dir(){return Err("Unsupported file type".into())}
+ fs::create_dir(destination).map_err(|e|format!("Cannot create destination folder: {e}"))?;
+ for item in fs::read_dir(source).map_err(|e|e.to_string())?{
+  let item=item.map_err(|e|e.to_string())?;
+  copy_tree(&item.path(),&destination.join(item.file_name()))?;
+ }
+ Ok(())
+}
+#[tauri::command]
+fn rename_path(path:String,new_name:String)->Result<(),String>{
+ let name=new_name.trim();
+ if name.is_empty()||name=="."||name==".."||name.contains(['\\\\','/ ',':']){return Err("Enter a valid new name".into())}
+ let source=PathBuf::from(path);
+ let meta=fs::symlink_metadata(&source).map_err(|e|format!("Cannot inspect item: {e}"))?;
+ if meta.file_type().is_symlink(){return Err("Renaming symbolic links is disabled".into())}
+ let parent=source.parent().ok_or("Cannot determine parent folder")?;
+ let dest=parent.join(name);
+ if dest.exists(){return Err("An item with that name already exists".into())}
+ fs::rename(source,dest).map_err(|e|format!("Rename failed: {e}"))
+}
+#[tauri::command]
+fn copy_path(source:String,destination_folder:String)->Result<(),String>{
+ let src=PathBuf::from(source).canonicalize().map_err(|e|format!("Cannot open source: {e}"))?;
+ let dest_dir=PathBuf::from(destination_folder).canonicalize().map_err(|e|format!("Cannot open destination: {e}"))?;
+ if !dest_dir.is_dir(){return Err("Destination must be a folder".into())}
+ if dest_dir.starts_with(&src){return Err("Cannot copy a folder into itself".into())}
+ let name=src.file_name().ok_or("Invalid source name")?;
+ let dest=dest_dir.join(name);
+ if dest.exists(){return Err("Destination already contains an item with that name".into())}
+ copy_tree(&src,&dest)
+}
+#[tauri::command]
+fn move_path(source:String,destination_folder:String)->Result<(),String>{
+ let src=PathBuf::from(source).canonicalize().map_err(|e|format!("Cannot open source: {e}"))?;
+ let dest_dir=PathBuf::from(destination_folder).canonicalize().map_err(|e|format!("Cannot open destination: {e}"))?;
+ if !dest_dir.is_dir(){return Err("Destination must be a folder".into())}
+ if dest_dir.starts_with(&src){return Err("Cannot move a folder into itself".into())}
+ let name=src.file_name().ok_or("Invalid source name")?;
+ let dest=dest_dir.join(name);
+ if dest.exists(){return Err("Destination already contains an item with that name".into())}
+ fs::rename(src,dest).map_err(|e|format!("Move failed (cross-drive moves are not supported yet): {e}"))
+}
+
 #[tauri::command]
 fn image_thumbnail(path:String)->Result<Option<String>,String>{
  let target=PathBuf::from(path);
@@ -163,6 +211,6 @@ fn main(){
    if shell_mode { if let Some(window)=app.get_webview_window("main"){window.set_fullscreen(true)?;} }
    Ok(())
   })
-  .invoke_handler(tauri::generate_handler![list_directory,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
+  .invoke_handler(tauri::generate_handler![list_directory,rename_path,copy_path,move_path,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
   .run(tauri::generate_context!()).expect("error while running Cyrus Desktop");
 }
