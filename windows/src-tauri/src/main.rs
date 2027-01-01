@@ -67,9 +67,9 @@ fn shell_backup_path() -> Result<PathBuf,String> {
 fn shell_status() -> Result<bool,String> {
  let hkcu=RegKey::predef(HKEY_CURRENT_USER);
  let key=match hkcu.open_subkey_with_flags(SHELL_POLICY_KEY,KEY_READ){Ok(k)=>k,Err(_)=>return Ok(false)};
- let value:Result<String,_>=key.get_value("Shell");
+ let value:String=key.get_value("Shell").unwrap_or_default();
  let exe=std::env::current_exe().map_err(|e|e.to_string())?;
- Ok(value.unwrap_or_default().to_lowercase().contains(&exe.to_string_lossy().to_lowercase()) && value.unwrap_or_default().contains("--cyrus-shell-host"))
+ Ok(value.to_lowercase().contains(&exe.to_string_lossy().to_lowercase()) && value.contains("--cyrus-shell-host"))
 }
 #[tauri::command]
 fn enable_shell() -> Result<(),String> {
