@@ -16,7 +16,7 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 - Desktop shortcut/file listing from the current user's and Public Desktop folders.
 - Taskbar power menu for lock, sign out, restart and shutdown.
 - Global keyboard-first search (Ctrl+K) across Cyrus pages and discovered Start Menu shortcuts.
-- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation and default-handler file opening.
+- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation, image thumbnails for JPG/JPEG/PNG/GIF/BMP/WebP, list/grid views and default-handler file opening. Video files currently show a video-type tile; frame extraction is not yet implemented.
 - Start Menu shortcut discovery and launching through the Windows shell-open handler, without requiring Explorer to act as the launcher.
 - Application catalog sourced from user/shared Start Menu .lnk and .url shortcuts.
 - System overview and read-only process monitor.
@@ -49,7 +49,7 @@ The Windows CI workflow builds the x64 application and NSIS installer. A real Wi
 ## Later milestones
 
 - Real file operations (copy/move/rename/trash) with conflict handling and undo.
-- File previews, tabs, breadcrumb navigation and richer metadata.
+- Video frame thumbnails, tabs, breadcrumb navigation, selected-item preview pane and richer metadata.
 - Persisted pinned apps and native application icons.
 - Native taskbar/window management and notification integration.
 - Expand shell mode with native window management, desktop icons, multi-monitor behavior, notification integration, accessibility and sleep/resume testing. The current shell host is an initial reversible integration, not yet a certified production shell.
