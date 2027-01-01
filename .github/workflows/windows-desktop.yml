@@ -31,10 +31,18 @@ jobs:
       - name: Check Rust application
         working-directory: windows/src-tauri
         run: cargo check
-      - name: Build Windows executable
+      - name: Build Windows NSIS installer
         working-directory: windows
-        run: npm run tauri build
-      - name: Upload preview executable
+        run: npm run tauri build -- --bundles nsis
+      - name: Verify Windows build outputs
+        shell: pwsh
+        run: |
+          if (!(Test-Path "windows/src-tauri/target/release/cyrus-desktop.exe")) { throw "Cyrus executable was not produced" }
+          $installers = Get-ChildItem "windows/src-tauri/target/release/bundle/nsis/*.exe" -ErrorAction SilentlyContinue
+          if (!$installers) { throw "NSIS installer was not produced" }
+          Write-Host "Verified executable and NSIS installer:"
+          $installers | ForEach-Object { Write-Host $_.FullName }
+      - name: Upload Windows x64 executable and NSIS installer
         uses: actions/upload-artifact@v4
         with:
           name: cyrus-desktop-windows-x64-installer
