@@ -1,6 +1,6 @@
 # Cyrus Desktop — Windows-first desktop workspace
 
-Cyrus Desktop is a user-mode desktop workspace for Windows 10 and Windows 11. It is intentionally shipped as a normal application first; it does not replace Explorer, Winlogon, the Windows shell or system files.
+Cyrus Desktop is a user-mode desktop workspace for Windows 10 and Windows 11. It includes an optional per-user Cyrus Shell mode for Windows Pro/Home editions using the documented Custom User Interface policy. The default installation does not activate shell replacement.
 
 ## Supported targets
 
@@ -29,7 +29,7 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 
 ## Safety boundary
 
-Cyrus runs without administrator privileges by default. File creation is limited to creating a new child folder in the currently browsed directory. Existing files are not overwritten or deleted. Application launch is limited to discovered Start Menu shortcuts. Process monitoring is read-only. Settings links are allowlisted. No registry writes, shell replacement, process termination, elevation or silent startup changes are performed.
+Cyrus runs without administrator privileges by default. File creation is limited to creating a new child folder in the currently browsed directory. Existing files are not overwritten or deleted. Application launch is limited to discovered Start Menu shortcuts. Process monitoring is read-only. Settings links are allowlisted. The optional shell integration writes only the current user's Custom User Interface policy value under HKCU and saves the previous value for restoration. It does not modify HKLM, Winlogon system-wide settings, system files or other accounts. Activation requires an explicit in-app confirmation. The shell host starts Explorer if Cyrus exits, as a session fallback.
 
 ## Build and verification
 
@@ -49,5 +49,5 @@ The Windows CI workflow builds the x64 application and NSIS installer. A real Wi
 - File previews, tabs, breadcrumb navigation and richer metadata.
 - Persisted pinned apps and native application icons.
 - Native taskbar/window management and notification integration.
-- Optional shell mode only after explicit opt-in, recovery route, accessibility, multi-monitor, sleep/resume, crash recovery and uninstall testing.
+- Expand shell mode with native window management, desktop icons, multi-monitor behavior, notification integration, accessibility and sleep/resume testing. The current shell host is an initial reversible integration, not yet a certified production shell.
 - Signed installer, update channel and rollback.

@@ -1,5 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use tauri::Manager;
+use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
+use winreg::RegKey;
 use std::{fs, path::PathBuf, process::Command};
 use sysinfo::System;
 #[derive(Serialize)] struct FileEntry { name:String, path:String, is_dir:bool, size:u64 }
@@ -53,4 +56,64 @@ fn open_settings(page:String)->Result<(),String>{let uri=match page.as_str(){"sy
 fn system_overview()->SystemOverview{let mut s=System::new_all();s.refresh_all();SystemOverview{os:System::long_os_version().unwrap_or_else(||"Windows".into()),host:System::host_name().unwrap_or_else(||"This PC".into()),cpu:s.cpus().first().map(|c|c.brand().to_string()).unwrap_or_else(||"Unknown CPU".into()),memory_total:s.total_memory(),memory_used:s.used_memory()}}
 #[tauri::command]
 fn list_processes()->Vec<ProcessEntry>{let mut s=System::new_all();s.refresh_all();let mut rows:Vec<ProcessEntry>=s.processes().iter().map(|(pid,p)|ProcessEntry{pid:pid.as_u32(),name:p.name().to_string_lossy().into_owned(),cpu:p.cpu_usage(),memory:p.memory()}).collect();rows.sort_by(|a,b|b.cpu.partial_cmp(&a.cpu).unwrap_or(std::cmp::Ordering::Equal));rows.truncate(250);rows}
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![list_directory,known_locations,list_drives,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview]).run(tauri::generate_context!()).expect("error while running Cyrus Desktop");}
+#[derive(Serialize, Deserialize)]
+struct ShellBackup { original: Option<String> }
+const SHELL_POLICY_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
+fn shell_backup_path() -> Result<PathBuf,String> {
+ let base=std::env::var_os("LOCALAPPDATA").map(PathBuf::from).ok_or_else(||"LOCALAPPDATA is unavailable".to_string())?;
+ let dir=base.join("CyrusDesktop"); fs::create_dir_all(&dir).map_err(|e|e.to_string())?; Ok(dir.join("shell-backup.json"))
+}
+#[tauri::command]
+fn shell_status() -> Result<bool,String> {
+ let hkcu=RegKey::predef(HKEY_CURRENT_USER);
+ let key=match hkcu.open_subkey_with_flags(SHELL_POLICY_KEY,KEY_READ){Ok(k)=>k,Err(_)=>return Ok(false)};
+ let value:Result<String,_>=key.get_value("Shell");
+ let exe=std::env::current_exe().map_err(|e|e.to_string())?;
+ Ok(value.unwrap_or_default().to_lowercase().contains(&exe.to_string_lossy().to_lowercase()) && value.unwrap_or_default().contains("--cyrus-shell-host"))
+}
+#[tauri::command]
+fn enable_shell() -> Result<(),String> {
+ let exe=std::env::current_exe().map_err(|e|e.to_string())?;
+ let backup_path=shell_backup_path()?;
+ let hkcu=RegKey::predef(HKEY_CURRENT_USER);
+ let key=hkcu.open_subkey_with_flags(SHELL_POLICY_KEY,KEY_READ).ok();
+ let original=key.and_then(|k|k.get_value::<String,_>("Shell").ok());
+ if !backup_path.exists() {
+  let backup=ShellBackup{original};
+  fs::write(&backup_path,serde_json::to_vec_pretty(&backup).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+ }
+ let (key,_)=hkcu.create_subkey(SHELL_POLICY_KEY).map_err(|e|format!("Cannot open the current-user shell policy: {e}"))?;
+ let command=format!("\"{}\" --cyrus-shell-host",exe.display());
+ key.set_value("Shell",&command).map_err(|e|format!("Cannot register Cyrus as this user's shell: {e}"))
+}
+#[tauri::command]
+fn disable_shell() -> Result<(),String> {
+ let backup_path=shell_backup_path()?;
+ let hkcu=RegKey::predef(HKEY_CURRENT_USER);
+ let key=hkcu.create_subkey(SHELL_POLICY_KEY).map_err(|e|e.to_string())?.0;
+ if backup_path.exists() {
+  let raw=fs::read(&backup_path).map_err(|e|e.to_string())?;
+  let backup:ShellBackup=serde_json::from_slice(&raw).map_err(|e|format!("Shell backup is unreadable; refusing to overwrite it: {e}"))?;
+  match backup.original {Some(value)=>key.set_value("Shell",&value).map_err(|e|e.to_string())?,None=>{let _=key.delete_value("Shell");}}
+  fs::remove_file(&backup_path).map_err(|e|e.to_string())?;
+ } else { let _=key.delete_value("Shell"); }
+ Ok(())
+}
+fn run_shell_host() {
+ let Ok(exe)=std::env::current_exe() else { return };
+ let result=Command::new(exe).arg("--cyrus-shell").spawn().and_then(|mut child|child.wait());
+ // If Cyrus exits or fails to start, restore a usable Windows desktop for this session.
+ let _=result;
+ let _=Command::new("explorer.exe").spawn();
+}
+fn main(){
+ if std::env::args().any(|a|a=="--cyrus-shell-host"){run_shell_host();return}
+ let shell_mode=std::env::args().any(|a|a=="--cyrus-shell");
+ tauri::Builder::default()
+  .setup(move |app| {
+   if shell_mode { if let Some(window)=app.get_webview_window("main"){window.set_fullscreen(true)?;} }
+   Ok(())
+  })
+  .invoke_handler(tauri::generate_handler![list_directory,known_locations,list_drives,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
+  .run(tauri::generate_context!()).expect("error while running Cyrus Desktop");
+}

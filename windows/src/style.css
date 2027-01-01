@@ -35,3 +35,5 @@ body{background-image:linear-gradient(90deg,rgba(7,11,20,.78),rgba(7,11,20,.38))
 
 /* Native desktop window controls and This PC drive list */
 .drive-heading{margin-top:20px;padding:12px 8px 8px;border-top:1px solid #29364e}.drive-place{align-items:flex-start}.drive-text{display:flex;flex-direction:column;gap:3px;min-width:0}.drive-text small{font-size:9px;color:#8190aa}.drive-empty{padding:12px 4px;font-size:10px}.header-right .icon-button{min-width:34px;padding:7px 10px}.frame{min-height:100vh}.main{min-height:calc(100vh - 58px)}
+
+.shell-section{margin-top:34px}.shell-card{display:flex;flex-direction:column;gap:16px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.shell-card p{color:var(--muted);line-height:1.6;margin:8px 0}.shell-card>small{color:var(--muted);line-height:1.55}.shell-actions{display:flex;gap:10px;flex-wrap:wrap}.shell-actions button:disabled{opacity:.45;cursor:not-allowed}
