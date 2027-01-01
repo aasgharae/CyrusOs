@@ -107,6 +107,7 @@ fn run_shell_host() {
  let _=Command::new("explorer.exe").spawn();
 }
 fn main(){
+ if std::env::args().any(|a|a=="--restore-shell"){let _=disable_shell();let _=Command::new("explorer.exe").spawn();return}
  if std::env::args().any(|a|a=="--cyrus-shell-host"){run_shell_host();return}
  let shell_mode=std::env::args().any(|a|a=="--cyrus-shell");
  tauri::Builder::default()
