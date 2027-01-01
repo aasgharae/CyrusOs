@@ -60,3 +60,13 @@ body{background-image:linear-gradient(90deg,rgba(7,11,20,.78),rgba(7,11,20,.38))
 .file-list.thumbnail-grid .file-row small{font-size:9px}
 .file-list.thumbnail-grid .row-arrow{display:none}
 @media(max-width:760px){.file-list.thumbnail-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.file-list.thumbnail-grid .file-preview{height:76px}}
+
+/* Multi-tab file manager and safe file actions */
+.file-tabs{display:flex;align-items:center;gap:5px;min-height:42px;padding:4px 8px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--panel);overflow-x:auto}
+.file-tab,.file-tab-add{display:inline-flex;align-items:center;gap:12px;max-width:180px;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:10px;white-space:nowrap;cursor:pointer}
+.file-tab.active{background:var(--surface,#1b2944);border-color:var(--line);color:var(--text)}
+.file-tab span{font-size:14px;opacity:.65}.file-tab span:hover{color:#ef9c9c;opacity:1}
+.file-tab-add{font-size:16px;padding:5px 10px}
+.file-main>.toolbar{border-radius:0 0 10px 10px}
+.file-actions button:disabled{opacity:.35;cursor:not-allowed}
+.file-actions{flex-wrap:wrap}
