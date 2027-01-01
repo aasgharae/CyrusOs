@@ -29,3 +29,6 @@
 :root[data-theme="persian-dark"] .tile.blue{background:#343020;color:#e0bd70}
 :root[data-theme="persian-dark"] .tile.amber{background:#4b3919;color:#f0d58b}
 @media(max-width:760px){.theme-grid{grid-template-columns:1fr}}
+
+/* Responsive Cyrus desktop wallpaper */
+body{background-image:linear-gradient(90deg,rgba(7,11,20,.78),rgba(7,11,20,.38)),url('/cyrus-tomb-wallpaper-4k.webp');background-size:cover;background-position:center center;background-repeat:no-repeat;background-attachment:fixed}
