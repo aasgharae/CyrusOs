@@ -188,7 +188,24 @@ fn move_path(source:String,destination_folder:String)->Result<(),String>{
  let name=src.file_name().ok_or("Invalid source name")?;
  let dest=dest_dir.join(name);
  if dest.exists(){return Err("Destination already contains an item with that name".into())}
- fs::rename(src,dest).map_err(|e|format!("Move failed (cross-drive moves are not supported yet): {e}"))
+ match fs::rename(&src,&dest) {
+  Ok(())=>Ok(()),
+  Err(rename_error)=>{
+   copy_tree(&src,&dest).map_err(|copy_error|format!("Move failed; rename: {rename_error}; copy: {copy_error}"))?;
+   if let Err(trash_error)=trash::delete(&src) {
+    let _=if dest.is_dir(){fs::remove_dir_all(&dest)}else{fs::remove_file(&dest)};
+    return Err(format!("Copied item but could not move the original to the Recycle Bin: {trash_error}"));
+   }
+   Ok(())
+  }
+ }
+}
+#[tauri::command]
+fn recycle_path(path:String)->Result<(),String>{
+ let target=PathBuf::from(path);
+ let meta=fs::symlink_metadata(&target).map_err(|e|format!("Cannot inspect item: {e}"))?;
+ if meta.file_type().is_symlink(){return Err("Recycling symbolic links is disabled".into())}
+ trash::delete(&target).map_err(|e|format!("Could not move item to the Recycle Bin: {e}"))
 }
 
 #[tauri::command]
@@ -237,6 +254,6 @@ fn main(){
    }
    Ok(())
   })
-  .invoke_handler(tauri::generate_handler![list_directory,rename_path,copy_path,move_path,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
+  .invoke_handler(tauri::generate_handler![list_directory,rename_path,copy_path,move_path,recycle_path,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
   .run(tauri::generate_context!()).expect("error while running Cyrus Desktop");
 }
