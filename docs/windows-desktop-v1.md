@@ -12,9 +12,12 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 
 ## Included surfaces
 
-- Fullscreen-capable Cyrus shell window, Home workspace, Cyrus Start menu and custom bottom taskbar.\n- Desktop shortcut/file listing from the current user's and Public Desktop folders.\n- Taskbar power menu for lock, sign out, restart and shutdown.
+- Fullscreen-capable Cyrus shell window, Home workspace, Cyrus Start menu and custom bottom taskbar.
+- Desktop shortcut/file listing from the current user's and Public Desktop folders.
+- Taskbar power menu for lock, sign out, restart and shutdown.
 - Global keyboard-first search (Ctrl+K) across Cyrus pages and discovered Start Menu shortcuts.
-- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation and default-handler file opening.\n- Start Menu shortcut discovery and launching through the Windows shell-open handler, without requiring Explorer to act as the launcher.
+- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation and default-handler file opening.
+- Start Menu shortcut discovery and launching through the Windows shell-open handler, without requiring Explorer to act as the launcher.
 - Application catalog sourced from user/shared Start Menu .lnk and .url shortcuts.
 - System overview and read-only process monitor.
 - Windows Settings hub using an explicit allowlist of official ms-settings pages.
