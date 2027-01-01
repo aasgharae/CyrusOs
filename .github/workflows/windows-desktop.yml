@@ -33,7 +33,7 @@ jobs:
         run: cargo check
       - name: Build Windows NSIS installer
         working-directory: windows
-        run: npm run tauri build -- --bundles nsis
+        run: npm run tauri -- build --bundles nsis
       - name: Verify Windows build outputs
         shell: pwsh
         run: |
