@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import "./style.css";
-type Entry={name:string;path:string;is_dir:boolean;size:number};\ntype AppEntry={name:string;path:string};
+type Entry={name:string;path:string;is_dir:boolean;size:number};
+type AppEntry={name:string;path:string};
 type Overview={os:string;host:string;cpu:string;memory_total:number;memory_used:number};
 const app=document.querySelector<HTMLDivElement>("#app")!;
 let currentPath="";
