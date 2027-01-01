@@ -12,9 +12,9 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 
 ## Included surfaces
 
-- Home dashboard, Cyrus Start menu and bottom taskbar.
+- Fullscreen-capable Cyrus shell window, Home workspace, Cyrus Start menu and custom bottom taskbar.\n- Desktop shortcut/file listing from the current user's and Public Desktop folders.\n- Taskbar power menu for lock, sign out, restart and shutdown.
 - Global keyboard-first search (Ctrl+K) across Cyrus pages and discovered Start Menu shortcuts.
-- File manager with common profile locations, folder navigation, back/forward/up, refresh, live filtering, safe folder creation and Explorer file opening.
+- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation and default-handler file opening.\n- Start Menu shortcut discovery and launching through the Windows shell-open handler, without requiring Explorer to act as the launcher.
 - Application catalog sourced from user/shared Start Menu .lnk and .url shortcuts.
 - System overview and read-only process monitor.
 - Windows Settings hub using an explicit allowlist of official ms-settings pages.
@@ -29,7 +29,7 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 
 ## Safety boundary
 
-Cyrus runs without administrator privileges by default. File creation is limited to creating a new child folder in the currently browsed directory. Existing files are not overwritten or deleted. Application launch is limited to discovered Start Menu shortcuts. Process monitoring is read-only. Settings links are allowlisted. The optional shell integration writes only the current user's Custom User Interface policy value under HKCU and saves the previous value for restoration. It does not modify HKLM, Winlogon system-wide settings, system files or other accounts. Activation requires an explicit in-app confirmation. The shell host starts Explorer if Cyrus exits, as a session fallback.
+Cyrus runs without administrator privileges by default. File creation is limited to creating a new child folder in the currently browsed directory. Existing files are not overwritten or deleted. Application launch is limited to discovered Start Menu shortcuts. Process monitoring is read-only. Settings links are allowlisted. The optional shell integration writes only the current user's Custom User Interface policy value under HKCU and saves the previous value for restoration. It does not modify HKLM, Winlogon system-wide settings, system files or other accounts. Activation requires an explicit in-app confirmation. The shell host starts Explorer if Cyrus exits, as a session fallback. Opening ordinary files, folders, shortcuts and Settings URIs uses the Windows default shell handler; Explorer is retained only as a recovery/fallback path. The current taskbar and window manager are implemented inside the Cyrus application and do not yet provide every native Windows taskbar feature.
 
 ## Build and verification
 
