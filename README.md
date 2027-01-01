@@ -1,24 +1,28 @@
 # Cyrus Desktop
 
-Cyrus is pivoting from an independent Linux distribution to a lightweight, installable desktop environment for Windows 11. The existing Linux OS research and implementation are retained in Git history while active product development focuses on Windows.
+Cyrus is a Windows-first desktop workspace built with Rust, Tauri 2, TypeScript and Vite. The earlier Linux OS research and source tree are retained; active product development now focuses on an installable Windows desktop application.
 
-## Product goal
+## What is included in the Windows preview
 
-Provide a coherent alternative desktop experience on top of Windows without replacing the Windows kernel, drivers, services, or recovery mechanisms. Cyrus will progressively provide its own launcher, desktop surface, file manager, settings hub, and system utilities.
+- Cyrus home dashboard and navigation.
+- Start menu with shortcuts to Cyrus modules and discovered Windows Start Menu applications.
+- Cyrus taskbar with quick navigation, global search and local clock.
+- Global search with `Ctrl+K` for Cyrus pages and indexed applications.
+- File manager with Home, Desktop, Documents, Downloads, Pictures, Music and Videos shortcuts where present; folder navigation; back, forward, up and refresh; live folder filtering; safe new-folder creation; and opening selected files through Windows.
+- Application catalog from user and shared Start Menu `.lnk` and `.url` shortcuts.
+- System overview for Windows, host, CPU and memory.
+- Read-only process monitor.
+- Windows Settings hub using an explicit allowlist of official `ms-settings:` pages.
 
-## Current implementation
+## Safety and product scope
 
-The first Windows prototype lives in `windows/` and uses:
-- Rust for the native application and OS integration boundaries.
-- Tauri 2 for the desktop application host.
-- TypeScript and CSS for the user interface.
-- Windows APIs and documented URI schemes for OS integration.
+Cyrus currently runs as a regular Windows application. It does not replace Explorer, change Winlogon or registry shell values, disable Windows components, install background services, or request administrator privileges. File creation is limited to a new child folder. Process monitoring is read-only. App launch is limited to Start Menu shortcuts.
 
-The initial prototype is an ordinary, reversible desktop application. It does **not** replace the Windows shell, alter registry shell keys, disable Explorer, or modify system files. Shell replacement and startup integration are gated on reliable install, recovery, accessibility, and multi-session testing.
+This is a Windows desktop launcher preview, not yet a full replacement for the Windows shell. Advanced file operations, persisted app pins, native window/taskbar integration, notifications, accessibility and multi-monitor polish, automatic updates, code signing, and the optional shell mode remain separate milestones. Shell mode must retain a tested Explorer recovery route and must never be enabled silently.
 
-## Build on Windows 11
+## Build on Windows 11 x64
 
-Prerequisites: Windows 11 x64, Rust stable with the MSVC toolchain, Node.js LTS/npm, Microsoft C++ Build Tools, and WebView2 Runtime.
+Prerequisites: Windows 11, Node.js 22, Rust stable with the MSVC toolchain, Microsoft C++ Build Tools, and WebView2 Runtime.
 
 ```powershell
 cd windows
@@ -26,23 +30,23 @@ npm install
 npm run tauri dev
 ```
 
-Release build: `npm run tauri build`.
+Build an NSIS installer:
 
-## Roadmap
+```powershell
+npm run build
+npm run tauri -- build --bundles nsis
+```
 
-1. Foundation: app shell, safe file browsing, app shortcuts and system overview.
-2. Daily-use tools: richer file manager, settings hub, search, clipboard history and process viewer.
-3. Desktop shell: optional taskbar/launcher and startup integration, with Explorer recovery path.
-4. Distribution: signed installer, update channel, diagnostics and rollback.
+## CI build
 
-## Safety
+Every relevant push to `main` runs the Windows x64 pipeline. It builds the frontend, checks Rust, builds the NSIS installer, verifies the executable and installer outputs, and uploads a 14-day artifact named `cyrus-desktop-windows-x64-installer`.
 
-Cyrus runs as a normal user by default. File operations must be explicit and non-destructive; elevated actions require separate consent. Windows remains the underlying OS and its recovery paths must remain available.
+[Windows build history](https://github.com/aasgharae/CyrusOs/actions/workflows/windows-desktop.yml)
 
 ## Repository layout
 
 - `windows/` — Windows desktop application
-- `docs/windows-desktop-v1.md` — architecture, scope and implementation gates
+- `docs/windows-desktop-v1.md` — Windows architecture, feature scope and release gates
 - `boot/`, `kernel/`, `system/`, `runtime/`, `installer/`, `packages/` — retained Linux OS work and research
 
-The Windows prototype is an early development build, not yet a production shell replacement or signed installer.
+All current product changes are made directly on `main`.
