@@ -28,7 +28,7 @@ fn known_locations()->Vec<KnownLocation>{
 #[tauri::command]
 fn create_directory(parent:String,name:String)->Result<(),String>{
  let clean=name.trim();
- if clean.is_empty() || clean=="." || clean==".." || clean.contains(['\\','/']) || clean.contains(':') {return Err("Enter a valid folder name without path separators".into())}
+ if clean.is_empty() || clean=="." || clean==".." || clean.contains('\\') || clean.contains('/') || clean.contains(':') {return Err("Enter a valid folder name without path separators".into())}
  let base=PathBuf::from(parent).canonicalize().map_err(|e|format!("Cannot open parent folder: {e}"))?;
  if !base.is_dir(){return Err("The parent path is not a folder".into())}
  fs::create_dir(base.join(clean)).map_err(|e|format!("Could not create folder: {e}"))
