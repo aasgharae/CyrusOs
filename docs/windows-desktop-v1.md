@@ -1,41 +1,40 @@
-# Cyrus Desktop v1 — Windows implementation plan
+# Cyrus Desktop — Windows-first launcher
 
-## Decision
-Pause active Linux distribution feature work and make Cyrus Desktop for Windows 11 x64 the primary product. Keep existing Linux implementation and architecture records; do not delete that work.
+Cyrus Desktop is a user-mode desktop workspace for Windows 11. It is intentionally shipped as a normal application first; it does not replace Explorer, Winlogon, the Windows shell, or system files.
 
-## Product boundary
-Cyrus is a user-mode desktop environment layered over Windows. It must not replace the Windows kernel, drivers, core services, or recovery environment. The first release is a normal desktop application. Explorer remains available as the recovery shell.
+## Included launcher surfaces
 
-## Technology
-- Rust + Tauri 2 native application host and command layer.
-- TypeScript + Vite UI, WebView2 rendering.
-- Windows APIs and documented Windows URI schemes for OS integration.
-- Windows x64 first; ARM64 after separate build and runtime testing.
+- Home dashboard with quick access to the core modules.
+- Cyrus Start menu with pinned destinations.
+- Bottom taskbar with Start, page shortcuts, search and a local clock.
+- Global keyboard-first search (Ctrl+K) across Cyrus pages and discovered Start Menu shortcuts.
+- File manager with common profile locations, folder navigation, back/forward/up, refresh, live filtering, safe folder creation, and Explorer file opening.
+- Application catalog sourced from user/shared Start Menu .lnk and .url shortcuts, with search and launch.
+- System overview for Windows version, host, CPU and memory.
+- Read-only process monitor, sorted by CPU.
+- Windows Settings hub using an explicit allowlist of official ms-settings pages.
 
-## First working slice
-- Cyrus home dashboard and navigation.
-- Read-only directory listing with directory-first sorting.
-- Open selected files/folders through Windows Explorer.
-- System overview: Windows version, host, CPU and memory.
-- No destructive file actions in this slice.
+## Safety boundary
 
-## Shell integration safety
-Do not change Winlogon Shell, disable Explorer, replace system files, or silently change startup behavior. Later opt-in shell mode must include a tested Explorer recovery route, per-user consent, login/logout and sleep/resume tests, multi-monitor/accessibility coverage, crash recovery, staged rollout and uninstall verification.
+Cyrus runs without administrator privileges by default. File creation is limited to creating a new child folder in the currently browsed directory. Existing files are not overwritten or deleted. Application launch is limited to discovered Start Menu shortcuts. Process monitoring is read-only. Settings links are allowlisted. No registry writes, shell replacement, process termination, elevation, or silent startup changes are performed.
 
-## Security
-Run without administrator privileges by default. Keep the Tauri command surface small and typed. Canonicalize filesystem paths, never pass user strings to a shell interpreter, and do not implement recursive deletion, registry writes, process termination or elevation in the first slice.
+## Build and verification
 
-## Acceptance gates
-- Frontend production build succeeds on Windows 11.
-- Rust release build succeeds.
-- Smoke test opens app, browses profile and opens a folder in Explorer.
-- Installer installs/uninstalls without changing active Windows shell.
-- Record RAM/CPU idle measurements on target hardware before making performance claims.
+Run from the windows directory:
 
-## Roadmap
-1. Foundation app and CI.
-2. File manager: tabs, breadcrumbs, sorting, safe copy/move and preview.
-3. App launcher and keyboard-first search.
-4. Settings hub and process/resource monitor.
-5. Optional desktop panel/taskbar and startup integration.
-6. Signed installer, update and rollback.
+```powershell
+npm install
+npm run build
+npm run tauri build -- --bundles nsis
+```
+
+The Windows CI workflow builds the frontend, checks Rust, explicitly builds the NSIS installer, verifies that both the executable and installer exist, and uploads them as a 14-day artifact. Install/uninstall and interactive smoke tests still need to be performed on a real Windows 11 machine before calling the product release-ready.
+
+## Later milestones
+
+- Real file operations (copy/move/rename/trash) with conflict handling and undo.
+- File previews, tabs, breadcrumb navigation and richer metadata.
+- Persisted pinned apps and native application icons.
+- Native taskbar/window management and notification integration.
+- Optional shell mode only after explicit opt-in, recovery route, accessibility, multi-monitor, sleep/resume, crash recovery and uninstall testing.
+- Signed installer, update channel and rollback.
