@@ -212,8 +212,9 @@ fn main(){
   .setup(move |app| {
    if let Some(window)=app.get_webview_window("main") {
     if shell_mode { window.set_fullscreen(true)?; }
-    window.on_window_event(|event| {
-     if let WindowEvent::CloseRequested { api, .. } = event { api.prevent_close(); let _=window.hide(); }
+    let close_window=window.clone();
+    window.on_window_event(move |event| {
+     if let WindowEvent::CloseRequested { api, .. } = event { api.prevent_close(); let _=close_window.hide(); }
     });
    }
    let show=MenuItem::with_id(app,"show","Open Cyrus Desktop",true,None::<&str>)?;
