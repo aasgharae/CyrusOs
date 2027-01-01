@@ -137,7 +137,23 @@ fn run_shell_host() {
  let _=result;
  let _=Command::new("explorer.exe").spawn();
 }
-fn main(){
+
+#[tauri::command]
+fn image_thumbnail(path:String)->Result<Option<String>,String>{
+ let target=PathBuf::from(path);
+ let meta=target.metadata().map_err(|e|format!("Cannot inspect file: {e}"))?;
+ if !meta.is_file(){return Ok(None)}
+ if meta.len()>50*1024*1024{return Ok(None)}
+ let ext=target.extension().and_then(|v|v.to_str()).unwrap_or("").to_ascii_lowercase();
+ if !["jpg","jpeg","png","gif","bmp","webp"].contains(&ext.as_str()){return Ok(None)}
+ let img=match image::open(&target){Ok(v)=>v,Err(_)=>return Ok(None)};
+ let thumb=img.thumbnail(160,120).to_rgb8();
+ let mut bytes=std::io::Cursor::new(Vec::new());
+ image::DynamicImage::ImageRgb8(thumb).write_to(&mut bytes,image::ImageFormat::Jpeg).map_err(|e|e.to_string())?;
+ use base64::Engine;
+ Ok(Some(format!("data:image/jpeg;base64,{}",base64::engine::general_purpose::STANDARD.encode(bytes.into_inner()))))
+}
+\nfn main(){
  if std::env::args().any(|a|a=="--restore-shell"){let _=disable_shell();let _=Command::new("explorer.exe").spawn();return}
  if std::env::args().any(|a|a=="--cyrus-shell-host"){run_shell_host();return}
  let shell_mode=std::env::args().any(|a|a=="--cyrus-shell");
@@ -146,6 +162,6 @@ fn main(){
    if shell_mode { if let Some(window)=app.get_webview_window("main"){window.set_fullscreen(true)?;} }
    Ok(())
   })
-  .invoke_handler(tauri::generate_handler![list_directory,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
+  .invoke_handler(tauri::generate_handler![list_directory,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
   .run(tauri::generate_context!()).expect("error while running Cyrus Desktop");
 }
