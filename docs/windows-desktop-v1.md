@@ -16,12 +16,13 @@ The application depends on WebView2. A supported WebView2 Runtime must be presen
 - Desktop shortcut/file listing from the current user's and Public Desktop folders.
 - Taskbar power menu for lock, sign out, restart and shutdown.
 - Global keyboard-first search (Ctrl+K) across Cyrus pages and discovered Start Menu shortcuts.
-- File manager with common profile locations, This PC drive listing, folder navigation, back/forward/up, refresh, live filtering, safe folder creation, image thumbnails for JPG/JPEG/PNG/GIF/BMP/WebP, list/grid views and default-handler file opening. Video files currently show a video-type tile; frame extraction is not yet implemented.
+- File manager with common profile locations, This PC drive listing, multiple tabs, folder navigation, back/forward/up, refresh, live filtering, safe folder creation, rename, copy, same-volume move, image thumbnails for JPG/JPEG/PNG/GIF/BMP/WebP, list/grid views and default-handler file opening. Copy refuses to overwrite existing items and rejects symbolic links. Cross-drive move and recycle-bin integration are not yet implemented. Video files currently show a video-type tile; frame extraction is not yet implemented.
 - Start Menu shortcut discovery and launching through the Windows shell-open handler, without requiring Explorer to act as the launcher.
 - Application catalog sourced from user/shared Start Menu .lnk and .url shortcuts.
 - System overview and read-only process monitor.
 - Windows Settings hub using an explicit allowlist of official ms-settings pages.
 - Three CSS-only themes: Modern, Imperial and Persian Dark. Theme selection is saved locally and does not add background services or processes.
+- Persistent user-pinned Start Menu shortcuts and a native Windows notification-area tray menu. Closing the regular app window hides it to the tray; the tray menu can reopen or exit Cyrus.
 
 ## Performance principles
 
@@ -48,9 +49,9 @@ The Windows CI workflow builds the x64 application and NSIS installer. A real Wi
 
 ## Later milestones
 
-- Real file operations (copy/move/rename/trash) with conflict handling and undo.
+- Recycle-bin integration, cross-volume move with verified rollback, richer file conflict/undo workflows.
 - Video frame thumbnails, tabs, breadcrumb navigation, selected-item preview pane and richer metadata.
-- Persisted pinned apps and native application icons.
-- Native taskbar/window management and notification integration.
+- Native application icons and richer shortcut metadata.
+- Native taskbar/window management, multi-window tracking, multi-monitor placement and full notification-area integration beyond the basic tray menu.
 - Expand shell mode with native window management, desktop icons, multi-monitor behavior, notification integration, accessibility and sleep/resume testing. The current shell host is an initial reversible integration, not yet a certified production shell.
 - Signed installer, update channel and rollback.
