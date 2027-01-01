@@ -7,6 +7,7 @@ use sysinfo::System;
 #[derive(Serialize)] struct AppEntry { name:String, path:String }
 #[derive(Serialize)] struct ProcessEntry { pid:u32, name:String, cpu:f32, memory:u64 }
 #[derive(Serialize)] struct KnownLocation { name:String, path:String, icon:String }
+#[derive(Serialize)] struct DriveEntry { name:String, path:String, total:u64, available:u64 }
 #[tauri::command]
 fn list_directory(path:Option<String>)->Result<Vec<FileEntry>,String>{
  let target=match path {Some(v) if !v.trim().is_empty()=>PathBuf::from(v),_=>std::env::var_os("USERPROFILE").map(PathBuf::from).ok_or_else(||"Windows user profile is unavailable".to_string())?};
@@ -24,6 +25,12 @@ fn known_locations()->Vec<KnownLocation>{
   let path=if folder.is_empty(){home.clone()}else{home.join(folder)};
   if path.is_dir(){Some(KnownLocation{name:(*name).into(),path:path.to_string_lossy().into_owned(),icon:(*icon).into()})}else{None}
  }).collect()
+}
+#[tauri::command]
+fn list_drives()->Vec<DriveEntry>{
+ let disks=sysinfo::Disks::new_with_refreshed_list();
+ let mut result:Vec<DriveEntry>=disks.list().iter().map(|d|{let path=d.mount_point().to_string_lossy().into_owned();let name=if path.contains(":\\"){format!("Local Disk ({})",&path[..2])}else{d.name().to_string_lossy().into_owned()};DriveEntry{name,path,total:d.total_space(),available:d.available_space()}}).collect();
+ result.sort_by(|a,b|a.path.to_lowercase().cmp(&b.path.to_lowercase()));result
 }
 #[tauri::command]
 fn create_directory(parent:String,name:String)->Result<(),String>{
@@ -46,4 +53,4 @@ fn open_settings(page:String)->Result<(),String>{let uri=match page.as_str(){"sy
 fn system_overview()->SystemOverview{let mut s=System::new_all();s.refresh_all();SystemOverview{os:System::long_os_version().unwrap_or_else(||"Windows".into()),host:System::host_name().unwrap_or_else(||"This PC".into()),cpu:s.cpus().first().map(|c|c.brand().to_string()).unwrap_or_else(||"Unknown CPU".into()),memory_total:s.total_memory(),memory_used:s.used_memory()}}
 #[tauri::command]
 fn list_processes()->Vec<ProcessEntry>{let mut s=System::new_all();s.refresh_all();let mut rows:Vec<ProcessEntry>=s.processes().iter().map(|(pid,p)|ProcessEntry{pid:pid.as_u32(),name:p.name().to_string_lossy().into_owned(),cpu:p.cpu_usage(),memory:p.memory()}).collect();rows.sort_by(|a,b|b.cpu.partial_cmp(&a.cpu).unwrap_or(std::cmp::Ordering::Equal));rows.truncate(250);rows}
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![list_directory,known_locations,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview]).run(tauri::generate_context!()).expect("error while running Cyrus Desktop");}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![list_directory,known_locations,list_drives,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview]).run(tauri::generate_context!()).expect("error while running Cyrus Desktop");}
