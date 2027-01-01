@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{Manager, WindowEvent};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
+use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
 use winreg::RegKey;
 use std::{fs, path::PathBuf, process::Command};
 use sysinfo::System;
@@ -174,7 +174,10 @@ fn copy_path(source:String,destination_folder:String)->Result<(),String>{
  let name=src.file_name().ok_or("Invalid source name")?;
  let dest=dest_dir.join(name);
  if dest.exists(){return Err("Destination already contains an item with that name".into())}
- copy_tree(&src,&dest)
+ match copy_tree(&src,&dest) {
+  Ok(())=>Ok(()),
+  Err(error)=>{ let _=if dest.is_dir(){fs::remove_dir_all(&dest)}else{fs::remove_file(&dest)}; Err(error) }
+ }
 }
 #[tauri::command]
 fn move_path(source:String,destination_folder:String)->Result<(),String>{
