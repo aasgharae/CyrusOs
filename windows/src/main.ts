@@ -11,6 +11,7 @@ type DesktopEntry={name:string;path:string;is_dir:boolean};
 const app=document.querySelector<HTMLDivElement>("#app")!;
 let active="Home",currentPath="",backStack:string[]=[],forwardStack:string[]=[],locations:Location[]=[],appsCache:AppEntry[]=[];
 let startOpen=false,searchOpen=false,taskTimer:number|undefined;
+const thumbnailCache=new Map<string,string|null>();
 type ThemeName="modern"|"imperial"|"persian-dark";
 const themeNames:Record<ThemeName,string>={modern:"Modern",imperial:"Imperial", "persian-dark":"Persian Dark"};
 function applyTheme(theme:ThemeName){document.documentElement.dataset.theme=theme;try{localStorage.setItem("cyrus-theme",theme)}catch{}}
@@ -44,7 +45,7 @@ async function files(c:HTMLElement){
  await loadLocations();const drives=await loadDrives();
  c.innerHTML='<div class="file-layout"><aside class="file-sidebar"><div class="mini-label">QUICK ACCESS</div>'+filePlaces()+'<div class="mini-label drive-heading">THIS PC · DRIVES</div>'+(drives.length?drives.map(d=>'<button class="place-button drive-place" data-place="'+esc(d.path)+'" title="'+esc(driveLabel(d))+'"><span>▣</span><span class="drive-text">'+esc(d.name)+'<small>'+esc(bytes(d.available))+' free</small></span></button>').join(''):'<div class="empty drive-empty">No drives detected</div>')+'</aside><div class="file-main"><div class="toolbar"><button class="soft" id="back" title="Back">←</button><button class="soft" id="forward" title="Forward">→</button><button class="soft" id="up" title="Up">↑</button><div class="pathbox" id="path-label">Loading…</div><button class="soft" id="refresh" title="Refresh">↻</button></div><div class="file-actions"><input id="file-search" class="searchbox" type="search" placeholder="Search in this folder…" autocomplete="off"/><div class="file-view-switch"><button class="soft selected" id="view-list" title="List view">☷</button><button class="soft" id="view-grid" title="Thumbnail view">▦</button></div><button class="soft" id="new-folder">＋ New folder</button></div><div class="file-columns"><span>NAME</span><span>TYPE / SIZE</span></div><div id="file-list" class="file-list"><div class="loading">Reading folder…</div></div><div class="hint">Select Thumbnail view to preview images. Double-click an item to open it with Windows.</div></div></div>';
  const list=c.querySelector<HTMLElement>("#file-list")!,search=c.querySelector<HTMLInputElement>("#file-search")!;
- let grid=false;
+ let grid=false;let thumbObserver:IntersectionObserver|undefined;
  const imageExt=["jpg","jpeg","png","gif","bmp","webp"],videoExt=["mp4","mkv","mov","avi","wmv","webm","m4v"];
  const extOf=(name:string)=>name.split(".").pop()?.toLowerCase()||"";
  function setView(next:boolean){grid=next;list.classList.toggle("thumbnail-grid",grid);c.querySelector("#view-list")?.classList.toggle("selected",!grid);c.querySelector("#view-grid")?.classList.toggle("selected",grid)}
@@ -55,6 +56,7 @@ async function files(c:HTMLElement){
    if(history&&currentPath!==next){if(currentPath)backStack.push(currentPath);forwardStack=[]}
    currentPath=next;c.querySelector("#path-label")!.textContent=currentPath||"User profile";
    const q=search.value.trim().toLowerCase(),found=rows.filter(e=>e.name.toLowerCase().includes(q));
+   thumbObserver?.disconnect();
    list.innerHTML=found.length?found.map(e=>{
     const ext=extOf(e.name),isImage=!e.is_dir&&imageExt.includes(ext),isVideo=!e.is_dir&&videoExt.includes(ext);
     return '<button class="file-row '+(isImage?'has-thumbnail ':'')+(isVideo?'video-file ':'')+'" data-path="'+esc(e.path)+'" data-dir="'+e.is_dir+'"><span class="file-preview '+(e.is_dir?'folder-preview':'')+'">'+(e.is_dir?'▰':isVideo?'<span class="video-glyph">▶</span>':isImage?'<span class="thumb-placeholder">▧</span>':'▤')+'</span><span class="file-name">'+esc(e.name)+'</span><small>'+(e.is_dir?"Folder":bytes(e.size))+'</small><span class="row-arrow">›</span></button>'
@@ -62,11 +64,23 @@ async function files(c:HTMLElement){
    list.querySelectorAll<HTMLButtonElement>(".file-row").forEach(btn=>{
     const p=btn.dataset.path!,entry=found.find(e=>e.path===p)!;
     if(!entry.is_dir&&imageExt.includes(extOf(entry.name))){
-     void invoke<string|null>("image_thumbnail",{path:p}).then(src=>{if(src&&btn.isConnected){const holder=btn.querySelector<HTMLElement>(".file-preview");if(holder)holder.innerHTML='<img loading="lazy" alt="" src="'+src+'"/>'}}).catch(()=>{});
+     btn.dataset.thumbnailPath=p;
     }
     btn.addEventListener("dblclick",()=>btn.dataset.dir==="true"?void load(p):void invoke("open_path",{path:p}).catch(showError));
     btn.addEventListener("click",()=>{list.querySelectorAll(".file-row").forEach(x=>x.classList.remove("active"));btn.classList.add("active")});
    });
+   thumbObserver=new IntersectionObserver(entries=>{
+    for(const item of entries){
+     if(!item.isIntersecting)continue;
+     const btn=item.target as HTMLButtonElement,p=btn.dataset.thumbnailPath;
+     if(!p)continue;
+     thumbObserver?.unobserve(btn);
+     const apply=(src:string|null)=>{if(src&&btn.isConnected){const holder=btn.querySelector<HTMLElement>(".file-preview");if(holder)holder.innerHTML='<img loading="lazy" alt="" src="'+src+'"/>'}};
+     if(thumbnailCache.has(p)){apply(thumbnailCache.get(p)!);continue}
+     void invoke<string|null>("image_thumbnail",{path:p}).then(src=>{thumbnailCache.set(p,src);apply(src)}).catch(()=>{thumbnailCache.set(p,null)});
+    }
+   },{root:list,rootMargin:"140px"});
+   list.querySelectorAll<HTMLButtonElement>("[data-thumbnail-path]").forEach(btn=>thumbObserver?.observe(btn));
   }catch(e){list.innerHTML='<div class="empty">'+esc(String(e))+'</div>'}
  }
  search.addEventListener("input",()=>void load(currentPath||undefined,false));
