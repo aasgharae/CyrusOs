@@ -70,4 +70,15 @@ fn open_settings(page: String) -> Result<(), String> {
 }
 #[tauri::command]
 fn system_overview()->SystemOverview{let mut s=System::new_all();s.refresh_all();SystemOverview{os:System::long_os_version().unwrap_or_else(||"Windows".into()),host:System::host_name().unwrap_or_else(||"This PC".into()),cpu:s.cpus().first().map(|c|c.brand().to_string()).unwrap_or_else(||"Unknown CPU".into()),memory_total:s.total_memory(),memory_used:s.used_memory()}}
-fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![list_directory,open_path,list_apps,launch_app,open_settings,system_overview]).run(tauri::generate_context!()).expect("error while running Cyrus Desktop");}
+#[derive(Serialize)]
+struct ProcessEntry { pid:u32, name:String, cpu:f32, memory:u64 }
+#[tauri::command]
+fn list_processes()->Vec<ProcessEntry>{
+ let mut s=System::new_all(); s.refresh_all();
+ let mut rows:Vec<ProcessEntry>=s.processes().iter().map(|(pid,p)|ProcessEntry{
+  pid:pid.as_u32(),name:p.name().to_string_lossy().into_owned(),cpu:p.cpu_usage(),memory:p.memory()
+ }).collect();
+ rows.sort_by(|a,b|b.cpu.partial_cmp(&a.cpu).unwrap_or(std::cmp::Ordering::Equal));
+ rows.truncate(250); rows
+}
+fn main(){tauri::Builder::default().invoke_handler(tauri::generate_handler![list_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview]).run(tauri::generate_context!()).expect("error while running Cyrus Desktop");}
