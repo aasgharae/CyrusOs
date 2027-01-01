@@ -7,8 +7,13 @@ type Overview={os:string;host:string;cpu:string;memory_total:number;memory_used:
 type Location={name:string;path:string;icon:string};
 const app=document.querySelector<HTMLDivElement>("#app")!;
 let active="Home",currentPath="",backStack:string[]=[],forwardStack:string[]=[],locations:Location[]=[],appsCache:AppEntry[]=[];
-let startOpen=false,searchOpen=false,taskTimer:number|undefined;\ntype ThemeName="modern"|"imperial"|"persian-dark";\nconst themeNames:Record<ThemeName,string>={modern:"Modern",imperial:"Imperial", "persian-dark":"Persian Dark"};\nfunction applyTheme(theme:ThemeName){document.documentElement.dataset.theme=theme;try{localStorage.setItem("cyrus-theme",theme)}catch{}}\nfunction currentTheme():ThemeName{try{const value=localStorage.getItem("cyrus-theme");if(value==="imperial"||value==="persian-dark")return value}catch{}return "modern"}
-const pages=["Home","Files","Apps","System","Tasks","Settings"];\napplyTheme(currentTheme());
+let startOpen=false,searchOpen=false,taskTimer:number|undefined;
+type ThemeName="modern"|"imperial"|"persian-dark";
+const themeNames:Record<ThemeName,string>={modern:"Modern",imperial:"Imperial", "persian-dark":"Persian Dark"};
+function applyTheme(theme:ThemeName){document.documentElement.dataset.theme=theme;try{localStorage.setItem("cyrus-theme",theme)}catch{}}
+function currentTheme():ThemeName{try{const value=localStorage.getItem("cyrus-theme");if(value==="imperial"||value==="persian-dark")return value}catch{}return "modern"}
+const pages=["Home","Files","Apps","System","Tasks","Settings"];
+applyTheme(currentTheme());
 const icons:Record<string,string>={Home:"⌂",Files:"▤",Apps:"▦",System:"◫",Tasks:"▥",Settings:"⚙"};
 const esc=(s:string)=>s.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]!));
 const bytes=(n:number)=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":n<1073741824?(n/1048576).toFixed(1)+" MB":(n/1073741824).toFixed(2)+" GB";
