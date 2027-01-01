@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde::{Deserialize, Serialize};
-use tauri::Manager;
+use tauri::{Manager, WindowEvent};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 use winreg::RegKey;
 use std::{fs, path::PathBuf, process::Command};
@@ -208,7 +210,24 @@ fn main(){
  let shell_mode=std::env::args().any(|a|a=="--cyrus-shell");
  tauri::Builder::default()
   .setup(move |app| {
-   if shell_mode { if let Some(window)=app.get_webview_window("main"){window.set_fullscreen(true)?;} }
+   if let Some(window)=app.get_webview_window("main") {
+    if shell_mode { window.set_fullscreen(true)?; }
+    window.on_window_event(|event| {
+     if let WindowEvent::CloseRequested { api, .. } = event { api.prevent_close(); let _=window.hide(); }
+    });
+   }
+   let show=MenuItem::with_id(app,"show","Open Cyrus Desktop",true,None::<&str>)?;
+   let quit=MenuItem::with_id(app,"quit","Exit Cyrus Desktop",true,None::<&str>)?;
+   let menu=Menu::with_items(app,&[&show,&quit])?;
+   if let Some(icon)=app.default_window_icon().cloned() {
+    TrayIconBuilder::new().icon(icon).tooltip("Cyrus Desktop").menu(&menu).on_menu_event(|app,event| {
+     match event.id.as_ref() {
+      "show"=>if let Some(window)=app.get_webview_window("main"){let _=window.show();let _=window.set_focus();},
+      "quit"=>app.exit(0),
+      _=>{}
+     }
+    }).build(app)?;
+   }
    Ok(())
   })
   .invoke_handler(tauri::generate_handler![list_directory,rename_path,copy_path,move_path,image_thumbnail,known_locations,list_drives,list_desktop_items,power_action,create_directory,open_path,list_apps,launch_app,open_settings,list_processes,system_overview,shell_status,enable_shell,disable_shell])
